@@ -1,0 +1,49 @@
+---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/source-serif-4/opsz.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/caveat/500.css';
+import '../styles/global.css';
+import { site } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  mood?: boolean;
+}
+
+const {
+  title = `${site.name} · Field Journal`,
+  description = `Portfolio of ${site.name}, ${site.role}.`,
+  mood = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-mood={mood ? 'night' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#101A14" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    {
+      mood && (
+        <script is:inline>
+          // Set the mood before first paint so there's no flash of the wrong sky.
+          (function () {
+            var h = new Date().getHours() + new Date().getMinutes() / 60;
+            var m = h < 5 ? 'night' : h < 8 ? 'dawn' : h < 16.5 ? 'day' : h < 20 ? 'dusk' : 'night';
+            document.documentElement.dataset.mood = m;
+          })();
+        </script>
+      )
+    }
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

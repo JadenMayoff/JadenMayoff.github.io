@@ -1,0 +1,21 @@
+---
+/**
+ * Stand-in for real handwriting. For now it renders the text in Caveat.
+ * Later, vectorised photos of handwritten words can be dropped in here
+ * (inline SVG using currentColor) without touching the pages that use it.
+ */
+interface Props {
+  text: string;
+  class?: string;
+}
+const { text, class: className } = Astro.props;
+---
+
+<span class:list={['hand', className]}>{text}</span>
+
+<style>
+  .hand {
+    font-family: var(--font-hand);
+    font-weight: 500;
+  }
+</style>

@@ -1,0 +1,298 @@
+---
+/**
+ * The log cabin: lived-in but softened by nature. Mossy roof, ivy, a small
+ * pine growing through the roof, a stone chimney, a warm window and an open
+ * door. Porch objects: an acoustic guitar and a running-horse weathervane.
+ *
+ * Wood colours are fixed; the mood tint overlay and the shared --carve /
+ * --window variables tie it into the time of day.
+ */
+import { rng, taper, pine } from '../../lib/ink';
+
+// Main measurements (scene units).
+const W = { x0: 1030, x1: 1330, bottom: 780 };
+const peak = { x: 1180, y: 474 };
+const slope = 166 / 228; // roof pitch (rise / run)
+const eaveOut = 228; // outer roof reaches peak.x ± 228
+const roofThick = 24;
+/** y of the roof's underside at a given x */
+const underside = (x: number) => peak.y + roofThick + Math.abs(x - peak.x) * slope;
+/** y of the roof's top surface at a given x */
+const topside = (x: number) => peak.y + Math.abs(x - peak.x) * slope;
+
+const logH = 13;
+const logTop = 624;
+const rows = Math.round((W.bottom - logTop) / logH);
+const logs = Array.from({ length: rows }, (_, i) => ({
+  y: logTop + i * logH,
+  over: i % 2 ? 7 : 11, // alternate overhang, like notched corners
+  tone: i % 2 ? '#2b2820' : '#302d24',
+}));
+
+const r = rng(400);
+// Light catching the top of each log, broken into uneven cuts.
+let logLight = '';
+for (const { y } of logs) {
+  let x = W.x0 + 2;
+  while (x < W.x1 - 4) {
+    const x2 = Math.min(W.x1 - 2, x + 50 + r() * 110);
+    logLight += taper(x, y + 2.2, x2, y + 2.2 + (r() - 0.5), 0.7 + r() * 0.4, 0);
+    x = x2 + 4 + r() * 14;
+  }
+}
+
+// Shingle rows along each roof slope.
+let shingles = '';
+for (let k = 1; k <= 3; k++) {
+  for (const side of [-1, 1]) {
+    for (let s = 0; s < 7; s++) {
+      const a = 0.06 + s * 0.135 + r() * 0.03;
+      const b = a + 0.08 + r() * 0.03;
+      const at = (u: number) => {
+        const x = peak.x + side * eaveOut * u;
+        return [x, topside(x) + k * 6] as const;
+      };
+      const [x1, y1] = at(a);
+      const [x2, y2] = at(b);
+      shingles += taper(x1, y1, x2, y2, 0.7, 0);
+    }
+  }
+}
+
+// Ivy climbing the left corner, up the gable and onto the roof.
+const ivyR = rng(410);
+const vine: [number, number][] = [];
+for (let y = W.bottom; y > 606; y -= 8) {
+  vine.push([W.x0 + 8 + Math.sin(y / 16) * 5 + ivyR() * 2, y]);
+}
+for (let x = W.x0 + 12; x < W.x0 + 64; x += 8) {
+  vine.push([x, underside(x) + 6 + Math.sin(x / 9) * 2]);
+}
+const vinePath = 'M' + vine.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
+let leaves = '';
+vine.forEach(([x, y], i) => {
+  if (ivyR() < 0.35) return;
+  const s = i % 2 ? 1 : -1;
+  const len = 5 + ivyR() * 6;
+  leaves += taper(x, y, x + s * len, y - 2 - ivyR() * 5, 2.4, s * 1.4);
+});
+
+// Moss on the roof surface, with a few strands hanging over the eaves.
+const mossR = rng(420);
+let moss = '';
+for (const side of [-1, 1]) {
+  for (let u = 0.16; u < 0.99; u += 0.08 + mossR() * 0.07) {
+    const x = peak.x + side * eaveOut * u;
+    const y = topside(x) + 1;
+    const w = 9 + mossR() * 12;
+    moss += `M${(x - w).toFixed(1)} ${(y + side * w * slope * -1 + 1).toFixed(1)}`;
+    moss += `Q${x.toFixed(1)} ${(y - 7 - mossR() * 5).toFixed(1)} ${(x + w).toFixed(1)} ${(y + side * w * slope + 1).toFixed(1)}Z`;
+  }
+  for (let k = 0; k < 4; k++) {
+    const x = peak.x + side * eaveOut * (0.55 + k * 0.12 + mossR() * 0.04);
+    const y = underside(x) - 2;
+    moss += taper(x, y, x + (mossR() - 0.5) * 3, y + 8 + mossR() * 12, 1.3, 0.4);
+  }
+}
+
+const roofPine = pine(rng(430), 1300, 572, 150, 62, -1, 1.1);
+
+// Acoustic guitar (local coords: x centred, y = 0 at the bottom of the body).
+const guitarBody =
+  'M0 0C12 0 19 -6 19 -15C19 -22 13 -24 12.5 -28C12 -31 15 -34 15 -39C15 -46 9 -49 0 -49' +
+  'C-9 -49 -15 -46 -15 -39C-15 -34 -12 -31 -12.5 -28C-13 -24 -19 -22 -19 -15C-19 -6 -12 0 0 0Z';
+const frets = Array.from({ length: 9 }, (_, i) => -52 - i * 4.4)
+  .map((y) => `M-2.6 ${y.toFixed(1)}h5.2`)
+  .join('');
+---
+
+<g class="cabin">
+  <!-- warm light pooling in front of the house -->
+  <ellipse cx="1170" cy="784" rx="190" ry="40" fill="url(#warm)" style="opacity: calc(var(--window) * 0.5)"></ellipse>
+
+  <!-- stone chimney (drawn first so the roof sits in front of its base) -->
+  <g>
+    <path d="M1062 566 L1062 502 L1066 496 L1100 496 L1104 502 L1104 566 Z" fill="#33312a"></path>
+    <path d="M1058 498 h50 v-7 h-50 Z" fill="#2a2822"></path>
+    <g fill="none" stroke="#4d493c" stroke-width="1.3">
+      <path d="M1064 512 h38 M1064 528 h38 M1064 544 h38 M1080 498 v14 M1090 512 v16 M1074 528 v16 M1094 544 v16"></path>
+    </g>
+    <path d={taper(1101, 500, 1102, 552, 1.2, 0)} style="fill: var(--carve); opacity: calc(var(--carve-op) * 0.9)"></path>
+  </g>
+
+  <!-- small pine growing up through the roof -->
+  <path d={roofPine.fill} fill="#16221a"></path>
+  <path d={roofPine.carve} style="fill: var(--carve); opacity: calc(var(--carve-op) * 0.7)"></path>
+
+  <!-- gable: reaches right up under the roof so there's no gap -->
+  <path d={`M${W.x0} ${logTop + 2} L${W.x0} ${underside(W.x0) - 4} L${peak.x} ${peak.y + roofThick - 4} L${W.x1} ${underside(W.x1) - 4} L${W.x1} ${logTop + 2} Z`} fill="#26241d"></path>
+  <g fill="none" stroke="#38352b" stroke-width="1.3">
+    {
+      [-135, -105, -75, -45, -15, 15, 45, 75, 105, 135].map((dx) => {
+        const x = peak.x + dx;
+        return <path d={`M${x} ${underside(x)} V${logTop}`}></path>;
+      })
+    }
+  </g>
+
+  <!-- small round loft window -->
+  <circle cx={peak.x} cy="562" r="15" fill="#1c1a15"></circle>
+  <circle cx={peak.x} cy="562" r="11" fill="#0f110d"></circle>
+  <circle cx={peak.x} cy="562" r="11" fill="#F3C77A" style="opacity: calc(var(--window) * 0.55)"></circle>
+  <path d={`M${peak.x} 551 v22 M${peak.x - 11} 562 h22`} stroke="#2c2a22" stroke-width="2.4"></path>
+
+  <!-- stacked logs with notched ends poking out at the corners -->
+  <g>
+    {logs.map(({ y, over, tone }) => <rect x={W.x0 - over} y={y} width={W.x1 - W.x0 + over * 2} height={logH} rx={logH / 2} fill={tone}></rect>)}
+  </g>
+  <path d={logLight} style="fill: var(--carve); opacity: calc(var(--carve-op) * 0.4)"></path>
+  <g stroke="#15140f" stroke-width="1.4">
+    {logs.map(({ y }) => <path d={`M${W.x0} ${y + logH - 0.5} H${W.x1}`}></path>)}
+  </g>
+  <g>
+    {
+      logs.flatMap(({ y, over }) => [
+        <ellipse cx={W.x0 - over + 4} cy={y + logH / 2} rx="4.2" ry="6" fill="#4a4537"></ellipse>,
+        <ellipse cx={W.x1 + over - 4} cy={y + logH / 2} rx="4.2" ry="6" fill="#4a4537"></ellipse>,
+      ])
+    }
+  </g>
+  <g fill="none" stroke="#2a271f" stroke-width="0.9">
+    {
+      logs.flatMap(({ y, over }) => [
+        <ellipse cx={W.x0 - over + 4} cy={y + logH / 2} rx="2" ry="3"></ellipse>,
+        <ellipse cx={W.x1 + over - 4} cy={y + logH / 2} rx="2" ry="3"></ellipse>,
+      ])
+    }
+  </g>
+
+  <!-- shadow under the eaves anchors the roof to the walls -->
+  <path
+    d={`M${W.x0 - 12} ${underside(W.x0 - 12)} L${peak.x} ${peak.y + roofThick} L${W.x1 + 12} ${underside(W.x1 + 12)} L${W.x1 + 12} ${underside(W.x1 + 12) + 14} L${peak.x} ${peak.y + roofThick + 16} L${W.x0 - 12} ${underside(W.x0 - 12) + 14} Z`}
+    fill="#050605"
+    opacity="0.5"
+  ></path>
+
+  <!-- window, glowing -->
+  <g>
+    <rect x="1224" y="652" width="76" height="64" fill="#1c1a15"></rect>
+    <rect x="1230" y="658" width="64" height="52" fill="#0f110d"></rect>
+    <rect x="1230" y="658" width="64" height="52" fill="#F3C77A" style="opacity: var(--window)"></rect>
+    <rect x="1230" y="682" width="64" height="28" fill="#E9A55A" style="opacity: calc(var(--window) * 0.45)"></rect>
+    <path d="M1262 658 v52 M1230 684 h64" stroke="#2c2a22" stroke-width="4"></path>
+    <path d="M1220 716 h84 v6 h-84 Z" fill="#3a372c"></path>
+    <path d={taper(1220, 716, 1304, 716, 1, 0)} style="fill: var(--carve); opacity: calc(var(--carve-op) * 0.8)"></path>
+  </g>
+
+  <!-- open door with warm light inside -->
+  <g>
+    <rect x="1100" y="680" width="58" height="100" fill="#1c1a15"></rect>
+    <rect x="1105" y="686" width="48" height="94" fill="#0b0d0a"></rect>
+    <rect x="1105" y="686" width="48" height="94" fill="#F3C77A" style="opacity: calc(var(--window) * 0.32)"></rect>
+    <path d="M1112 780 L1122 726 L1152 726 L1152 780 Z" fill="#F3C77A" style="opacity: calc(var(--window) * 0.18)"></path>
+    <path d="M1153 686 L1178 694 L1178 778 L1153 780 Z" fill="#3a3329"></path>
+    <path d="M1160 690 v86 M1168 692 v85" stroke="#25221b" stroke-width="1.6"></path>
+    <circle cx="1173" cy="736" r="1.6" fill="#8e948c"></circle>
+    <path d={taper(1177, 696, 1177, 776, 1, 0)} style="fill: var(--carve); opacity: calc(var(--carve-op) * 0.8)"></path>
+  </g>
+
+  <!-- porch: floor, posts, roof -->
+  <g>
+    <path d="M1034 780 h190 v9 h-190 Z" fill="#3a3329"></path>
+    <path d={taper(1034, 780, 1224, 780, 1, 0)} style="fill: var(--carve); opacity: calc(var(--carve-op) * 0.7)"></path>
+    <path d="M1104 789 h66 v8 h-66 Z M1098 797 h78 v8 h-78 Z" fill="#33302a"></path>
+    <rect x="1040" y="668" width="7" height="112" fill="#2f2c24"></rect>
+    <rect x="1210" y="668" width="7" height="112" fill="#2f2c24"></rect>
+    <path d={taper(1046, 670, 1046, 778, 0.8, 0) + taper(1216, 670, 1216, 778, 0.8, 0)} style="fill: var(--carve); opacity: calc(var(--carve-op) * 0.6)"></path>
+    <path d="M1030 656 L1218 656 L1222 668 L1026 668 Z" fill="#1f1d18"></path>
+    <path d="M1026 668 h196 v4 h-196 Z" fill="#141310"></path>
+    <path d={taper(1030, 656, 1218, 656, 1.1, 0)} style="fill: var(--carve); opacity: calc(var(--carve-op) * 1.2)"></path>
+    <path d="M1050 656 q10 -7 22 0 Z M1096 656 q14 -8 26 0 Z M1170 656 q9 -6 20 0 Z" fill="#3b5530"></path>
+  </g>
+
+  <!-- stone foundation either side of the porch -->
+  <g fill="#3b392f" stroke="#1a1914" stroke-width="1.3">
+    <path d="M1018 782 q0 -3 4 -3 h12 q3 0 3 3 v10 q0 3 -3 3 h-12 q-4 0 -4 -3 Z"></path>
+    <path d="M1226 782 q0 -3 4 -3 h30 q3 0 3 3 v12 q0 3 -3 3 h-30 q-4 0 -4 -3 Z"></path>
+    <path d="M1266 781 q0 -3 4 -3 h24 q3 0 3 3 v13 q0 3 -3 3 h-24 q-4 0 -4 -3 Z"></path>
+    <path d="M1300 782 q0 -3 4 -3 h34 q3 0 3 3 v11 q0 3 -3 3 h-34 q-4 0 -4 -3 Z"></path>
+  </g>
+
+  <!-- acoustic guitar leaning against the wall by the door -->
+  <g transform="translate(1075 779) rotate(-7) scale(0.7)">
+    <path d="M-4.2 -106 L4.2 -106 L3.2 -92 L-3.2 -92 Z" fill="#2a1e13"></path>
+    <g fill="#c9c4b4">
+      <circle cx="-5.4" cy="-103" r="1.4"></circle><circle cx="-5.2" cy="-99" r="1.4"></circle><circle cx="-5" cy="-95" r="1.4"></circle>
+      <circle cx="5.4" cy="-103" r="1.4"></circle><circle cx="5.2" cy="-99" r="1.4"></circle><circle cx="5" cy="-95" r="1.4"></circle>
+    </g>
+    <path d="M-2.6 -92 L2.6 -92 L2.8 -46 L-2.8 -46 Z" fill="#3b2a1c"></path>
+    <path d={frets} stroke="#a59f8c" stroke-width="0.6"></path>
+    <path d={guitarBody} fill="#b98a4e" stroke="#2b1c10" stroke-width="2"></path>
+    <path d="M-15 -39 C-15 -34 -12 -31 -12.5 -28 C-13 -24 -19 -22 -19 -15 C-19 -6 -12 0 0 0 L0 -3 C-10 -3 -16 -8 -16 -15 C-16 -21 -10 -24 -9.5 -28 C-9 -32 -12 -35 -12 -39 Z" fill="#8a6234"></path>
+    <circle cx="0" cy="-32" r="6.6" fill="none" stroke="#5a3d1f" stroke-width="1.2"></circle>
+    <circle cx="0" cy="-32" r="5.2" fill="#1a110a"></circle>
+    <rect x="-7" y="-13" width="14" height="3" rx="1" fill="#2b1c10"></rect>
+    <path d="M-1.6 -104 V-11 M0 -104 V-11 M1.6 -104 V-11" stroke="#e8e2d0" stroke-width="0.35" opacity="0.7"></path>
+    <path d="M15 -39 C15 -34 12 -31 12.5 -28 C13 -24 19 -22 19 -15" fill="none" stroke="#f4d6a6" stroke-width="1.6" style="opacity: calc(0.15 + var(--window) * 0.5)"></path>
+  </g>
+
+  <!-- roof: thick slab, fascia board, shingle cuts, moonlit rim, moss -->
+  <path
+    d={`M${peak.x - eaveOut} ${topside(peak.x - eaveOut)} L${peak.x} ${peak.y} L${peak.x + eaveOut} ${topside(peak.x + eaveOut)} L${peak.x + eaveOut - 4} ${underside(peak.x + eaveOut - 4)} L${peak.x} ${peak.y + roofThick} L${peak.x - eaveOut + 4} ${underside(peak.x - eaveOut + 4)} Z`}
+    fill="#1d1c17"
+  ></path>
+  <path d={shingles} style="fill: var(--carve); opacity: calc(var(--carve-op) * 0.28)"></path>
+  <path
+    d={`M${peak.x - eaveOut + 4} ${underside(peak.x - eaveOut + 4) - 5} L${peak.x} ${peak.y + roofThick - 5} L${peak.x + eaveOut - 4} ${underside(peak.x + eaveOut - 4) - 5} L${peak.x + eaveOut - 4} ${underside(peak.x + eaveOut - 4)} L${peak.x} ${peak.y + roofThick} L${peak.x - eaveOut + 4} ${underside(peak.x - eaveOut + 4)} Z`}
+    fill="#3a362b"
+  ></path>
+  <path d={taper(peak.x - eaveOut, topside(peak.x - eaveOut), peak.x, peak.y, 1.6, -1) + taper(peak.x, peak.y, peak.x + eaveOut, topside(peak.x + eaveOut), 1.8, -1)} style="fill: var(--carve); opacity: calc(var(--carve-op) * 1.5)"></path>
+  <path d={moss} fill="#3b5530"></path>
+
+  <!-- ivy -->
+  <path d={vinePath} fill="none" stroke="#2e4526" stroke-width="2"></path>
+  <path d={leaves} fill="#3f5c33"></path>
+
+  <!-- running-horse weathervane -->
+  <g class="vane" fill="#121410">
+    <path d={`M${peak.x - 1.2} ${peak.y + 2} h2.4 V394 h-2.4 Z`}></path>
+    <circle cx={peak.x} cy="446" r="3.4"></circle>
+    <path d={`M${peak.x - 24} 433 H${peak.x + 18} V435 H${peak.x - 24} Z M${peak.x + 18} 429.5 L${peak.x + 27} 434 L${peak.x + 18} 438.5 Z M${peak.x - 24} 434 L${peak.x - 30} 428 L${peak.x - 27} 428 L${peak.x - 21} 434 L${peak.x - 27} 440 L${peak.x - 30} 440 Z`}></path>
+    <g class="horse">
+      <path
+        transform={`translate(${peak.x - 30} 378) scale(0.78)`}
+        d="M22 12C28 9 40 9 48 10C52 8 55 4 58 1L60 -2L61 1C64 2 68 5 71 9C72 10 71 12 69 12C66 12 63 11 61 12C58 15 56 18 55 21C59 22 66 23 74 22L76 23L75 25L73 24.5C66 25.5 59 25.5 54 24C58 27 63 30 68 32L69 34L67 34.5L66 33C61 30.5 56 28 51 25C44 25 36 25 30 24C26 26 20 28 12 30L9 31L8.5 29.5L10 28.5C16 26 19 23 21 21C17 24 13 28 6 33L4 34L4 32L5.5 31C11 25 15 20 18 17C12 17 6 19 0 22C3 17 8 13 14 12C17 11.5 20 11.5 22 12Z"
+      ></path>
+      <path
+        transform={`translate(${peak.x - 30} 378) scale(0.78)`}
+        d="M49 10 L45 6 L51 8 L49 3 L54 5.5 L53 0 L57 2.5 Z"
+      ></path>
+    </g>
+  </g>
+</g>
+
+<style>
+  .horse {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: vane 16s ease-in-out infinite;
+  }
+  @keyframes vane {
+    0%,
+    62%,
+    100% {
+      transform: scaleX(1);
+    }
+    70% {
+      transform: scaleX(0.84);
+    }
+    78% {
+      transform: scaleX(0.95);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .horse {
+      animation: none;
+    }
+  }
+</style>

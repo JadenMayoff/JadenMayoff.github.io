@@ -1,0 +1,216 @@
+---
+import Base from '../layouts/Base.astro';
+import TopNav from '../components/TopNav.astro';
+import ForestScene from '../components/scene/ForestScene.astro';
+import JournalOnStump from '../components/scene/JournalOnStump.astro';
+import { site } from '../site';
+---
+
+<Base mood>
+  <div class="landing">
+
+    <div class="tint" aria-hidden="true"></div>
+    <div class="paper" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <TopNav timeButton />
+
+    <main id="main" class="intro">
+      <p class="label">FIELD JOURNAL · VOL. 1</p>
+      <h1>Things I built while the forest grew back.</h1>
+      <p class="lede">
+        {site.name}, {site.role}. Looking for a {site.lookingFor} starting {site.startDate}.
+      </p>
+      <div class="actions">
+        <a class="primary" href="/journal/" data-open-journal>Open the journal →</a>
+        <a class="secondary" href="/plain/">Skip to plain view</a>
+      </div>
+    </main>
+
+    <!-- Scene comes after the text in the DOM so keyboard users reach the menu first. -->
+    <div class="stage" data-stage>
+      <ForestScene />
+      <JournalOnStump />
+    </div>
+
+    <div class="page-fade" aria-hidden="true"></div>
+
+    <p class="found">
+      <span class="dot" aria-hidden="true"></span>
+      Entries found: <span data-found>0</span> / {site.totalEntries}
+    </p>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/landing';
+</script>
+
+<style>
+  .landing {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 620px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* The stage crops the 1440×900 scene like object-fit: cover, anchored at
+     the bottom centre. --u is one scene unit in CSS pixels. */
+  .stage {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: max(100%, 160svh, 992px);
+    aspect-ratio: 1440 / 900;
+    translate: -50% 0;
+    container-type: inline-size;
+    --u: calc(100cqw / 1440);
+    z-index: -1;
+  }
+
+  .tint {
+    position: absolute;
+    inset: 0;
+    background: var(--tint);
+    opacity: var(--tint-op);
+    mix-blend-mode: soft-light;
+    pointer-events: none;
+  }
+  /* Paper fibre texture over everything: the "printed" feel. Static, so it
+     costs nothing after first paint. */
+  .paper {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.82 0 0 0 0 0.72 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 55% at 18% 30%, rgba(6, 11, 8, 0.42), transparent 70%),
+      radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(5, 10, 7, 0.6));
+  }
+
+  .intro {
+    position: relative;
+    z-index: 5;
+    max-width: 1328px;
+    margin: 0;
+    padding: clamp(28px, 7vh, 76px) clamp(20px, 4vw, 56px) 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    pointer-events: none;
+  }
+  .intro > * {
+    pointer-events: auto;
+  }
+  .label {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+  }
+  h1 {
+    margin: 0;
+    max-width: 11.5em;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(40px, 5.2vw, 74px);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    text-shadow: 0 2px 22px rgba(0, 0, 0, 0.55);
+  }
+  .lede {
+    margin: 0;
+    max-width: 30em;
+    font-size: clamp(17px, 1.4vw, 20px);
+    line-height: 1.5;
+    color: var(--muted-2);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+    margin-top: 8px;
+    font-family: var(--font-mono);
+  }
+  .primary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 26px;
+    border-radius: 4px;
+    background: var(--cream);
+    color: var(--forest-2);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    transition: background 0.2s, transform 0.2s;
+  }
+  .primary:hover {
+    background: var(--firefly);
+    transform: translateY(-1px);
+  }
+  .secondary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14px;
+    text-underline-offset: 5px;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+  }
+
+  .found {
+    position: absolute;
+    left: clamp(20px, 4vw, 56px);
+    bottom: 24px;
+    z-index: 5;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--firefly);
+    box-shadow: 0 0 10px var(--firefly);
+  }
+
+  @media (max-width: 720px) {
+    .landing {
+      min-height: 700px;
+    }
+    .intro {
+      gap: 10px;
+      padding-top: 12px;
+    }
+    h1 {
+      font-size: 36px;
+    }
+    .lede {
+      font-size: 16px;
+    }
+    .actions {
+      margin-top: 2px;
+      gap: 4px 20px;
+    }
+  }
+</style>

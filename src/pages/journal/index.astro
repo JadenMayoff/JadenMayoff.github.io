@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Field Journal">
+  <main id="main" class="wip arrive">
+    <a href="/">← Back to the forest</a>
+    <h1>The journal is being written.</h1>
+    <p>Field entries are on their way. In the meantime, the <a href="/plain/">plain view</a> has everything.</p>
+  </main>
+</Base>
+
+<style>
+  .wip {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 64px 24px;
+    font-size: 19px;
+    line-height: 1.6;
+  }
+  .wip > a:first-child {
+    font-family: var(--font-mono);
+    font-size: 14px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 44px;
+    line-height: 1.1;
+  }
+</style>

@@ -1,0 +1,175 @@
+/* ---------------------------------------------------------------
+   Fonts (self-hosted via Fontsource, imported in Base.astro)
+   Tokens, time-of-day moods and shared base styles.
+   --------------------------------------------------------------- */
+
+:root {
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-body: 'Source Serif 4 Variable', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-hand: 'Caveat', cursive;
+
+  --forest-0: #0e1712;
+  --forest-1: #101a14;
+  --forest-2: #16231a;
+  --forest-3: #1f3329;
+  --cream: #e9e1c8;
+  --muted: #c9d6b8;
+  --muted-2: #d8d2bc;
+  --firefly: #f3e7a1;
+  --paper: #efe6d2;
+  --ink: #2b2a26;
+  --rust: #a4532e;
+  --moss: #4c6b3c;
+  --leather: #5a3722;
+  --gold: #c9b27a;
+
+  --mood-speed: 1s;
+}
+
+/* Registered so colours and positions interpolate smoothly when the mood
+   changes (CSS can't transition unregistered custom properties). */
+@property --sky-0 { syntax: '<color>'; inherits: true; initial-value: #2e4a4a; }
+@property --sky-1 { syntax: '<color>'; inherits: true; initial-value: #284036; }
+@property --sky-2 { syntax: '<color>'; inherits: true; initial-value: #1a2a21; }
+@property --sky-3 { syntax: '<color>'; inherits: true; initial-value: #142119; }
+@property --sky-4 { syntax: '<color>'; inherits: true; initial-value: #101a14; }
+@property --ink-mtn { syntax: '<color>'; inherits: true; initial-value: #2f4744; }
+@property --ink-far { syntax: '<color>'; inherits: true; initial-value: #263b35; }
+@property --ink-mid { syntax: '<color>'; inherits: true; initial-value: #19291f; }
+@property --ink-near { syntax: '<color>'; inherits: true; initial-value: #0b130e; }
+@property --carve { syntax: '<color>'; inherits: true; initial-value: #c9d6b8; }
+@property --fog { syntax: '<color>'; inherits: true; initial-value: #a9bfb0; }
+@property --orb { syntax: '<color>'; inherits: true; initial-value: #e6e4c8; }
+@property --orb-glow { syntax: '<color>'; inherits: true; initial-value: #dde3c4; }
+@property --tint { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orb-x { syntax: '<length>'; inherits: true; initial-value: 1180px; }
+@property --orb-y { syntax: '<length>'; inherits: true; initial-value: 150px; }
+@property --orb-op { syntax: '<number>'; inherits: true; initial-value: 0.9; }
+@property --glow-op { syntax: '<number>'; inherits: true; initial-value: 0.25; }
+@property --tint-op { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --fireflies { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --motes { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --window { syntax: '<number>'; inherits: true; initial-value: 0.85; }
+@property --carve-op { syntax: '<number>'; inherits: true; initial-value: 0.5; }
+
+/* --- Moods -------------------------------------------------------- */
+[data-mood='night'] {
+  --sky-0: #2e4a4a; --sky-1: #284036; --sky-2: #1a2a21; --sky-3: #142119; --sky-4: #101a14;
+  --ink-mtn: #2c4441; --ink-far: #233833; --ink-mid: #172720; --ink-near: #0a120d;
+  --carve: #c9d6b8; --carve-op: 0.42; --fog: #a9bfb0;
+  --orb: #e6e4c8; --orb-glow: #dde3c4; --orb-x: 1180px; --orb-y: 150px; --orb-op: 0.92; --glow-op: 0.28;
+  --tint: #000000; --tint-op: 0; --fireflies: 1; --motes: 0; --window: 0.95;
+}
+[data-mood='dawn'] {
+  --sky-0: #3a4e62; --sky-1: #7f8c9a; --sky-2: #c9a99a; --sky-3: #3c4c46; --sky-4: #121a15;
+  --ink-mtn: #4f5c68; --ink-far: #3b4a4d; --ink-mid: #24322d; --ink-near: #0d1511;
+  --carve: #ecdccc; --carve-op: 0.4; --fog: #dcc8c0;
+  --orb: #f6e3c8; --orb-glow: #f3d2b0; --orb-x: 340px; --orb-y: 246px; --orb-op: 0.9; --glow-op: 0.45;
+  --tint: #a9c2dc; --tint-op: 0.3; --fireflies: 0.3; --motes: 0.35; --window: 0.55;
+}
+[data-mood='day'] {
+  --sky-0: #5c7770; --sky-1: #8ba197; --sky-2: #7d9488; --sky-3: #4f6457; --sky-4: #1a251d;
+  --ink-mtn: #536b64; --ink-far: #425a52; --ink-mid: #2a3f34; --ink-near: #0f1913;
+  --carve: #e6ecdc; --carve-op: 0.36; --fog: #dde6da;
+  --orb: #f4f1de; --orb-glow: #f4f1de; --orb-x: 880px; --orb-y: 80px; --orb-op: 0.3; --glow-op: 0.4;
+  --tint: #ddeedc; --tint-op: 0.35; --fireflies: 0; --motes: 0.9; --window: 0;
+}
+[data-mood='dusk'] {
+  --sky-0: #34324a; --sky-1: #6e4a4e; --sky-2: #b0694a; --sky-3: #3a3a2c; --sky-4: #121810;
+  --ink-mtn: #4b3f49; --ink-far: #3b3739; --ink-mid: #252621; --ink-near: #0e120d;
+  --carve: #f2c9a0; --carve-op: 0.45; --fog: #e2ac8c;
+  --orb: #f4b57a; --orb-glow: #f2a066; --orb-x: 1110px; --orb-y: 390px; --orb-op: 0.95; --glow-op: 0.5;
+  --tint: #f08a4b; --tint-op: 0.35; --fireflies: 0.75; --motes: 0; --window: 1;
+}
+
+[data-mood] {
+  transition-property: --sky-0, --sky-1, --sky-2, --sky-3, --sky-4, --ink-mtn, --ink-far, --ink-mid, --ink-near,
+    --carve, --carve-op, --fog, --orb, --orb-glow, --orb-x, --orb-y, --orb-op, --glow-op, --tint, --tint-op,
+    --fireflies, --motes, --window;
+  transition-duration: var(--mood-speed);
+  transition-timing-function: ease-in-out;
+}
+
+/* --- Base --------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--forest-1);
+  color: var(--cream);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--firefly);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 14px;
+  background: var(--cream);
+  color: var(--forest-2);
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Fade used when moving from the forest into the journal. */
+.page-fade {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--forest-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease-in 0.05s;
+}
+.is-leaving .page-fade {
+  opacity: 1;
+}
+.arrive {
+  animation: arrive 0.7s ease-out both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

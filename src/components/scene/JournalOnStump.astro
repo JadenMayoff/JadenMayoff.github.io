@@ -1,0 +1,262 @@
+---
+/**
+ * The leather field journal resting on the stump: the main call to action.
+ * It's a real link to /journal/ (works without JS); the landing script
+ * intercepts the click to play the cover-opening animation first.
+ *
+ * Positioned in scene units (1440 × 900) via --u, so it stays on the stump
+ * at any screen size.
+ */
+import Handwriting from '../Handwriting.astro';
+import { site } from '../../site';
+---
+
+<div class="jwrap layer-html" data-depth="9">
+  <span class="glow" aria-hidden="true"></span>
+
+  <div class="hint" aria-hidden="true">
+    <Handwriting text="open me" />
+    <svg viewBox="0 0 60 46" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <path d="M6 6 C 30 4, 46 18, 40 40"></path>
+      <path d="M33 33 l7 8 l6 -9"></path>
+    </svg>
+  </div>
+
+  <a class="book" href="/journal/" data-open-journal aria-label="Open the field journal">
+    <span class="inside" aria-hidden="true">
+      <span class="prop">PROPERTY OF</span>
+      <Handwriting text={site.name} class="owner" />
+      <Handwriting text="notes on what I built, and everything else" class="sub" />
+    </span>
+    <span class="cover" aria-hidden="true">
+      <span class="face front">
+      <svg class="emblem" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M27 6 C 44 16, 44 38, 27 48 C 10 38, 10 16, 27 6Z"></path>
+        <path d="M27 10 V50 M27 22 l-8 -6 M27 22 l8 -6 M27 32 l-10 -7 M27 32 l10 -7 M27 41 l-7 -5 M27 41 l7 -5"></path>
+      </svg>
+      <span class="title">FIELD JOURNAL</span>
+      <span class="strap"></span>
+      </span>
+      <span class="face back">
+        <Handwriting text="if found, please return to the cabin" class="found-note" />
+      </span>
+    </span>
+  </a>
+</div>
+
+<style>
+  .jwrap {
+    --bw: calc(124 * var(--u));
+    --bh: calc(164 * var(--u));
+    position: absolute;
+    left: calc(628 * var(--u));
+    top: calc(600 * var(--u));
+    width: var(--bw);
+    height: var(--bh);
+    perspective: calc(1400 * var(--u));
+    transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .glow {
+    position: absolute;
+    inset: -30% -45%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(243, 231, 161, 0.3), transparent);
+    animation: pulse 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .hint {
+    position: absolute;
+    left: -48%;
+    top: -36%;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    color: var(--firefly);
+    font-size: calc(30 * var(--u));
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+    animation: bob 2.6s ease-in-out infinite;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .hint svg {
+    width: calc(56 * var(--u));
+    height: calc(44 * var(--u));
+  }
+
+  .book {
+    position: absolute;
+    inset: 0;
+    display: block;
+    transform-style: preserve-3d;
+    transform: rotateY(-16deg) rotateX(5deg);
+    transition: transform 0.45s ease;
+    text-decoration: none;
+    border-radius: 3px 8px 8px 3px;
+  }
+  .book:hover,
+  .book:focus-visible {
+    transform: rotateY(-10deg) rotateX(4deg) translateY(calc(-10 * var(--u)));
+  }
+  .book:focus-visible {
+    outline-offset: 6px;
+  }
+
+  .inside {
+    position: absolute;
+    inset: 4px 0 4px 6px;
+    background: var(--paper);
+    border-radius: 2px 6px 6px 2px;
+    box-shadow:
+      4px 0 0 #dcd0b3,
+      7px 1px 0 #cfc2a3,
+      12px 16px 26px rgba(0, 0, 0, 0.55);
+    padding: calc(24 * var(--u)) calc(16 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--u));
+    color: var(--ink);
+  }
+  .prop {
+    font-family: var(--font-mono);
+    font-size: calc(9 * var(--u));
+    letter-spacing: 0.16em;
+    color: #6b5b3e;
+  }
+  .inside :global(.owner) {
+    font-size: calc(22 * var(--u));
+    line-height: 1;
+  }
+  .inside :global(.sub) {
+    font-size: calc(14 * var(--u));
+    line-height: 1.15;
+    color: var(--moss);
+  }
+
+  .cover {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+    transform: translateZ(1px);
+    transition: transform 0.95s cubic-bezier(0.55, 0.05, 0.3, 1);
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 3px 8px 8px 3px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .front {
+    background: repeating-linear-gradient(115deg, #5a3722 0 3px, #563420 3px 7px);
+    box-shadow:
+      inset 8px 0 0 #43281a,
+      inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+      inset 0 0 18px rgba(0, 0, 0, 0.45),
+      10px 14px 26px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(10 * var(--u));
+    padding-right: calc(14 * var(--u));
+    color: var(--gold);
+  }
+  /* Inside of the cover: marbled endpaper inside a leather turn-in. */
+  .back {
+    transform: rotateY(180deg);
+    border-radius: 8px 3px 3px 8px;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(120, 90, 50, 0.18), transparent 40%),
+      radial-gradient(circle at 70% 75%, rgba(90, 110, 70, 0.16), transparent 45%),
+      #e2d4b4;
+    box-shadow:
+      inset 0 0 0 calc(6 * var(--u)) #4a2d1c,
+      inset 0 0 0 calc(7 * var(--u)) rgba(0, 0, 0, 0.3),
+      inset calc(-10 * var(--u)) 0 calc(14 * var(--u)) rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: flex-end;
+    padding: calc(16 * var(--u));
+    color: #6b5b3e;
+  }
+  .back :global(.found-note) {
+    font-size: calc(13 * var(--u));
+    line-height: 1.1;
+    transform: rotate(-4deg);
+  }
+  .emblem {
+    width: calc(40 * var(--u));
+    height: calc(40 * var(--u));
+    filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.5));
+  }
+  .title {
+    font-family: var(--font-mono);
+    font-size: calc(8.5 * var(--u));
+    letter-spacing: 0.2em;
+  }
+  .strap {
+    position: absolute;
+    right: calc(10 * var(--u));
+    top: 0;
+    bottom: 0;
+    width: calc(10 * var(--u));
+    background: #3c2418;
+    box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.6);
+  }
+
+  /* Opening: the cover swings open, then the page transitions to /journal/. */
+  /* Opening sequence (driven by landing.ts):
+     1. .is-opening: the cover swings open around the spine.
+     2. .is-leaving: the open book zooms towards you while the page fades. */
+  :global(.is-opening) .jwrap {
+    transform: scale(1.1) !important;
+    transition-duration: 0.9s;
+  }
+  :global(.is-opening) .cover {
+    transform: translateZ(1px) rotateY(-162deg);
+  }
+  :global(.is-opening) .book {
+    transform: rotateY(-6deg) rotateX(3deg);
+  }
+  :global(.is-leaving) .jwrap {
+    transform: scale(2.4) translateY(-8%) !important;
+    transition: transform 0.65s cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  :global(.is-opening) .hint {
+    opacity: 0;
+  }
+
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 0.4;
+      transform: scale(0.95);
+    }
+    50% {
+      opacity: 0.95;
+      transform: scale(1.08);
+    }
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(-6deg);
+    }
+    50% {
+      transform: translate(-5px, -5px) rotate(-6deg);
+    }
+  }
+  @media (max-width: 720px) {
+    .hint {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glow,
+    .hint {
+      animation: none;
+    }
+  }
+</style>
