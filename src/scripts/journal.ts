@@ -1,3 +1,4 @@
+import { sfx } from './sound';
 /**
  * Journal behaviour: one spread at a time, page-flip animation, pager with
  * leaf dots, tabs, arrow keys, swipe, deep links (#about, #projects, #beyond,
@@ -95,6 +96,7 @@ function activate(i: number) {
 function go(to: number, focusHeading = false) {
   if (busy || to === current || to < 0 || to >= spreads.length) return;
   const dir = to > current ? 'next' : 'prev';
+  sfx('flip');
   const done = () => {
     if (focusHeading) spreads[to].querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
   };
@@ -175,5 +177,9 @@ activate(indexFromHash(location.hash));
 // A #link would make the browser jump-scroll to that spread; keep the whole
 // book in view instead.
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-window.scrollTo(0, 0);
-requestAnimationFrame(() => window.scrollTo(0, 0));
+const toTop = () => window.scrollTo(0, 0);
+toTop();
+requestAnimationFrame(toTop);
+// The browser's own jump to the #fragment can land after load; undo it too.
+if (document.readyState === 'complete') setTimeout(toTop, 0);
+else window.addEventListener('load', () => setTimeout(toTop, 0), { once: true });

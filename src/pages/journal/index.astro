@@ -10,6 +10,7 @@ import Base from '../../layouts/Base.astro';
 import Handwriting from '../../components/Handwriting.astro';
 import InkSketch from '../../components/journal/InkSketch.astro';
 import Taped from '../../components/journal/Taped.astro';
+import SoundToggle from '../../components/SoundToggle.astro';
 import { site } from '../../site';
 import { about, beyond } from '../../data/journal';
 import { getProjects } from '../../lib/journal';
@@ -71,7 +72,8 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
       <a href="/">← Back to the forest</a>
       <div class="topbar-right">
         <a href="/plain/">Plain view</a>
-        <p class="found"><span class="dot" aria-hidden="true"></span>Entries found: <span data-found>0</span> / {total}</p>
+        <SoundToggle />
+        <p class="found"><span class="dot" aria-hidden="true"></span><span class="found-label">Entries found: </span><span data-found>0</span> / {total}</p>
       </div>
     </header>
 
@@ -314,6 +316,19 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
     display: flex;
     align-items: center;
     gap: 24px;
+    white-space: nowrap;
+  }
+  @media (max-width: 600px) {
+    .topbar-right {
+      gap: 14px;
+    }
+    .found-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
   .found {
     margin: 0;
@@ -658,14 +673,14 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
     border: 0;
     font: inherit;
     color: inherit;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
   .pager-btn:hover:not([aria-disabled='true']) {
     color: var(--rust);
   }
   .pager-btn[aria-disabled='true'] {
     opacity: 0.35;
-    cursor: default;
+    cursor: var(--cursor);
   }
   .pager-mid {
     display: flex;
@@ -683,7 +698,7 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
     padding: 0;
     background: none;
     border: 0;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
   .leaf-dot::before {
     content: '';

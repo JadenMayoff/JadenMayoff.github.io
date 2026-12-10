@@ -1,0 +1,59 @@
+---
+/** Sound on/off button. Behaviour lives in src/scripts/sound.ts. */
+---
+
+<button class="sound" type="button" data-sound-toggle aria-pressed="false" aria-label="Sound">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"></path>
+    <path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"></path>
+    <path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"></path>
+  </svg>
+  <span class="label" data-sound-label>Sound off</span>
+</button>
+
+<script>
+  import '../scripts/sound';
+</script>
+
+<style>
+  .sound {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+    padding: 0 16px;
+    border: 1px solid rgba(233, 225, 200, 0.4);
+    border-radius: 22px;
+    background: rgba(15, 26, 19, 0.45);
+    color: var(--cream);
+    font: inherit;
+    cursor: var(--cursor-pointer);
+  }
+  .sound:hover {
+    border-color: var(--firefly);
+  }
+  .waves {
+    display: none;
+  }
+  [aria-pressed='true'] .waves {
+    display: inline;
+  }
+  [aria-pressed='true'] .mute {
+    display: none;
+  }
+  @media (max-width: 720px) {
+    .sound {
+      padding: 0 12px;
+    }
+    .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+</style>

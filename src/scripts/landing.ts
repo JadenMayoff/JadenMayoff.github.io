@@ -1,3 +1,4 @@
+import { sfx } from './sound';
 /**
  * Landing page behaviour: time-of-day moods, very subtle parallax, the
  * journal-opening animation, and the "entries found" counter.
@@ -44,6 +45,7 @@ function applyMode() {
 }
 
 button?.addEventListener('click', () => {
+  sfx('tick');
   mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
   applyMode();
 });
@@ -139,6 +141,7 @@ document.querySelectorAll<HTMLAnchorElement>('[data-open-journal]').forEach((lin
     if (opening) return;
     opening = true;
     document.body.classList.add('is-opening');
+    sfx('open');
     window.setTimeout(() => document.body.classList.add('is-leaving'), 1350);
     window.setTimeout(() => {
       window.location.href = link.href;
