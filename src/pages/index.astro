@@ -21,9 +21,10 @@ const totalEntries = await journalSize();
 
     <main id="main" class="intro">
       <p class="label">FIELD JOURNAL · VOL. 1</p>
-      <h1>Things I built while the forest grew back.</h1>
+      <h1>{site.name}</h1>
       <p class="lede">
-        {site.name}, {site.role}. Looking for a {site.lookingFor} starting {site.startDate}.
+        {site.role[0].toUpperCase() + site.role.slice(1)}. Field notes on what I build, and everything else.
+        Looking for a {site.lookingFor} starting {site.startDate}.
       </p>
       <div class="actions">
         <a class="primary" href="/journal/" data-open-journal>Open the journal →</a>
@@ -130,8 +131,8 @@ const totalEntries = await journalSize();
     max-width: 11.5em;
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(40px, 5.2vw, 74px);
-    line-height: 1.02;
+    font-size: clamp(46px, 6.4vw, 92px);
+    line-height: 1;
     letter-spacing: -0.01em;
     text-shadow: 0 2px 22px rgba(0, 0, 0, 0.55);
   }
