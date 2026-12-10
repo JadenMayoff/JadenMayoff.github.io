@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import TopNav from '../components/TopNav.astro';
 import ForestScene from '../components/scene/ForestScene.astro';
 import JournalOnStump from '../components/scene/JournalOnStump.astro';
+import Currently from '../components/Currently.astro';
 import { site } from '../site';
 import { journalSize } from '../lib/journal';
 
@@ -42,6 +43,8 @@ const totalEntries = await journalSize();
       <span class="dot" aria-hidden="true"></span>
       Entries found: <span data-found>0</span> / {totalEntries}
     </p>
+
+    <Currently />
   </div>
 </Base>
 
