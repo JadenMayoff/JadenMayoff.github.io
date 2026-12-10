@@ -1,6 +1,6 @@
 /**
  * Journal behaviour: one spread at a time, page-flip animation, pager with
- * leaf dots, tabs, arrow keys, swipe, deep links (#about, #entries, #beyond,
+ * leaf dots, tabs, arrow keys, swipe, deep links (#about, #projects, #beyond,
  * or a spread id) and the "entries found" counter shared with the landing.
  */
 
@@ -50,7 +50,8 @@ function markFound(id: string) {
 // Hash ↔ spread
 // ---------------------------------------------------------------------------
 function indexFromHash(hash: string): number {
-  const id = hash.replace(/^#/, '');
+  let id = hash.replace(/^#/, '');
+  if (id === 'projects') id = 'entries';
   if (!id) return 0;
   if (id === 'entries' || id === 'beyond' || id === 'about') {
     return Math.max(0, spreads.findIndex((s) => s.dataset.section === id));
@@ -171,3 +172,8 @@ pages?.addEventListener(
 window.addEventListener('hashchange', () => go(indexFromHash(location.hash)));
 
 activate(indexFromHash(location.hash));
+// A #link would make the browser jump-scroll to that spread; keep the whole
+// book in view instead.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.scrollTo(0, 0);
+requestAnimationFrame(() => window.scrollTo(0, 0));

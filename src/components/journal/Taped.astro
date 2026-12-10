@@ -14,11 +14,13 @@ interface Props {
   tilt?: number;
   /** 16:10 frame for screenshots instead of the 4:3 photo frame. */
   wide?: boolean;
+  /** Max width in px. */
+  max?: number;
 }
-const { src, alt = '', placeholder, caption, tilt = 1.5, wide = false } = Astro.props;
+const { src, alt = '', placeholder, caption, tilt = 1.5, wide = false, max = 420 } = Astro.props;
 ---
 
-<figure class:list={['taped', { wide }]} style={`--tilt:${tilt}deg`}>
+<figure class:list={['taped', { wide }]} style={`--tilt:${tilt}deg;--max:${max}px`}>
   <div class="frame">
     {
       src ? (
@@ -45,7 +47,7 @@ const { src, alt = '', placeholder, caption, tilt = 1.5, wide = false } = Astro.
   .taped {
     position: relative;
     width: 100%;
-    max-width: 420px;
+    max-width: var(--max, 420px);
     margin: 8px 0 0;
     padding: 12px 12px 14px;
     background: #fbf7ec;

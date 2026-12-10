@@ -80,7 +80,7 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
 
       <nav class="tabs" aria-label="Journal sections">
         <a class="tab tab-about" href="#about" data-tab="about">About</a>
-        <a class="tab tab-entries" href="#entries" data-tab="entries">Field entries</a>
+        <a class="tab tab-entries" href="#projects" data-tab="entries">Projects</a>
         <a class="tab tab-beyond" href="#beyond" data-tab="beyond">Beyond code</a>
       </nav>
 
@@ -105,7 +105,7 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
               </div>
             </div>
             <div class="page right">
-              <Taped placeholder="[Photo of you]" caption={about.photoCaption} tilt={-2} />
+              <Taped placeholder="[Photo of you]" caption={about.photoCaption} tilt={-2} max={330} />
               <p class="label">SKILLS, AS OBSERVED</p>
               <dl class="skills">
                 {
@@ -120,7 +120,7 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
             </div>
           </article>
 
-          <!-- Field entries --------------------------------------------------- -->
+          <!-- Projects (field entries) --------------------------------------------------- -->
           {
             projects.map(({ entry, Content }, i) => (
               <article class="spread" id={`entry-${entry.id}`} data-section="entries" aria-labelledby={`t-${entry.id}`}>
@@ -195,7 +195,7 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
                   </ul>
                 </div>
                 <div class="page right">
-                  <Taped placeholder={i === 0 ? '[Photo: the goldens, or the horse]' : '[Photo: guitar, gym or a favourite spot]'} tilt={i === 0 ? 2 : -1.5} />
+                  <Taped placeholder={i === 0 ? '[Photo: the goldens, or the horse]' : '[Photo: guitar, gym or a favourite spot]'} tilt={i === 0 ? 2 : -1.5} max={380} />
                   <figure class="sketch">
                     <InkSketch kind={b.sketch} />
                     <figcaption>
@@ -239,7 +239,7 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
     min-height: 100svh;
     overflow: hidden;
     background: radial-gradient(ellipse at 50% 40%, #233626, #121d15 75%);
-    padding: 22px clamp(14px, 3vw, 40px) 120px;
+    padding: 14px clamp(14px, 3vw, 40px) 96px;
     isolation: isolate;
   }
   .bg {
@@ -334,7 +334,7 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
   .book-wrap {
     position: relative;
     max-width: 1240px;
-    margin: 24px auto 0;
+    margin: 12px auto 0;
     display: flex;
     align-items: flex-start;
     perspective: 2400px;
@@ -359,11 +359,24 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
   .spread {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    min-height: 620px;
+    min-height: 600px;
   }
-  /* With JS, show one spread at a time. */
+  /* With JS, show one spread at a time. On wide screens every spread sits in
+     the same grid cell (hidden ones invisible), so the book keeps the height
+     of its tallest page and never jumps in size between pages. */
+  :global(html.js) .pages {
+    display: grid;
+  }
+  :global(html.js) .spread {
+    grid-area: 1 / 1;
+  }
   :global(html.js) .spread:not(.is-active) {
-    display: none;
+    visibility: hidden;
+  }
+  @media (max-width: 900px) {
+    :global(html.js) .spread:not(.is-active) {
+      display: none;
+    }
   }
   /* Without JS, spreads stack like a long notebook. */
   :global(html:not(.js)) .spread + .spread {
@@ -372,7 +385,7 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
 
   .page {
     position: relative;
-    padding: 48px clamp(24px, 4vw, 56px) 40px;
+    padding: 40px clamp(24px, 4vw, 56px) 32px;
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -741,6 +754,55 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
   .tab-about { background: #8da47a; }
   .tab-entries { background: #c77a4e; }
   .tab-beyond { background: #9db0be; }
+
+  /* Short laptop screens: tighten the pages so the book fits without scrolling. */
+  @media (min-width: 901px) and (max-height: 860px) {
+    .journal-scene {
+      padding-bottom: 72px;
+    }
+    .spread {
+      min-height: 0;
+    }
+    .page {
+      padding-top: 28px;
+      padding-bottom: 24px;
+      gap: 12px;
+    }
+    .title {
+      font-size: clamp(30px, 3vw, 38px);
+    }
+    .body,
+    .entry-body :global(p) {
+      font-size: 16.5px;
+      line-height: 1.5;
+    }
+    .entry-body :global(ul),
+    .skills dd {
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    .page :global(.margin) {
+      font-size: 21px;
+    }
+    .beyond {
+      gap: 12px;
+    }
+    .sketch :global(.ink-sketch) {
+      width: 140px;
+    }
+    .sketch figcaption {
+      font-size: 20px;
+    }
+    .page.right > :global(.taped) {
+      max-width: min(var(--max, 420px), 340px);
+    }
+    .page.right > :global(.taped[style*='--max:330px']) {
+      max-width: 250px;
+    }
+    .tabs {
+      padding-top: 40px;
+    }
+  }
 
   /* Mobile: single column, tabs become a top bar ------------------------ */
   @media (max-width: 900px) {
