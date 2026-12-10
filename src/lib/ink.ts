@@ -24,8 +24,28 @@ type Pt = [number, number];
 const f = (n: number) => (Math.round(n * 10) / 10).toString();
 const between = (r: Rng, a: number, b: number) => a + r() * (b - a);
 
+/** Signed area (shoelace). Used to give every shape the same winding. */
+function area(pts: Pt[]): number {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[(i + 1) % pts.length];
+    a += x1 * y2 - x2 * y1;
+  }
+  return a / 2;
+}
+
+/**
+ * Many shapes are merged into one <path>. With the default nonzero fill
+ * rule, overlapping shapes drawn in opposite directions cancel out and punch
+ * see-through holes, so every polygon is normalised to the same winding.
+ */
+function wind(pts: Pt[]): Pt[] {
+  return area(pts) < 0 ? [...pts].reverse() : pts;
+}
+
 function poly(pts: Pt[]): string {
-  return 'M' + pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L') + 'Z';
+  return 'M' + wind(pts).map(([x, y]) => `${f(x)} ${f(y)}`).join('L') + 'Z';
 }
 
 /**
@@ -146,6 +166,8 @@ export function leafy(r: Rng, cx: number, base: number, h: number, w: number, li
     const squash = Math.sin(a) > 0 ? 0.82 : 1.05; // flatter underside
     pts.push([cx + Math.cos(a) * R * bump, cy + Math.sin(a) * R * bump * squash]);
   }
+  const lobes = wind(pts);
+  pts.splice(0, pts.length, ...lobes);
   // Smooth closed curve through midpoints, giving soft lobes.
   const mid = (a: Pt, b: Pt): Pt => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   let d = `M${f(mid(pts[n - 1], pts[0])[0])} ${f(mid(pts[n - 1], pts[0])[1])}`;

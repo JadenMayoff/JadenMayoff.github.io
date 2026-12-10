@@ -83,7 +83,7 @@ function frame() {
   stageEl.style.setProperty('--vis-k', ((visW - start - pad) / 1440).toFixed(4));
   // Heights are remapped into the visible sky above the treeline (~y 450),
   // so a low dusk sun never sinks behind the trees when the top is cropped.
-  const SKY_BOTTOM = 450;
+  const SKY_BOTTOM = 420;
   stageEl.style.setProperty('--vis-t', `${visT.toFixed(1)}px`);
   stageEl.style.setProperty('--vis-ky', Math.max(0.25, (SKY_BOTTOM - visT) / SKY_BOTTOM).toFixed(4));
   // Keep the disc below the top menu, and below the headline on tall screens.

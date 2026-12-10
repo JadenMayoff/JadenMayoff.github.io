@@ -2,12 +2,14 @@
 /**
  * The log cabin: lived-in but softened by nature. Mossy roof, ivy, a small
  * pine growing through the roof, a stone chimney, a warm window and an open
- * door. Porch objects: an acoustic guitar and a running-horse weathervane.
+ * door. Porch: an acoustic guitar, two sleeping golden retrievers, and a
+ * running-horse weathervane on the peak.
  *
  * Wood colours are fixed; the mood tint overlay and the shared --carve /
  * --window variables tie it into the time of day.
  */
 import { rng, taper, pine } from '../../lib/ink';
+import Goldens from './Goldens.astro';
 
 // Main measurements (scene units).
 const W = { x0: 1030, x1: 1330, bottom: 780 };
@@ -23,9 +25,12 @@ const topside = (x: number) => peak.y + Math.abs(x - peak.x) * slope;
 const logH = 13;
 const logTop = 624;
 const rows = Math.round((W.bottom - logTop) / logH);
+// Corners of a front-on log cabin alternate: a front-wall log runs past the
+// corner (seen side-on), then a side-wall log points at you (round cut end).
 const logs = Array.from({ length: rows }, (_, i) => ({
   y: logTop + i * logH,
-  over: i % 2 ? 7 : 11, // alternate overhang, like notched corners
+  over: i % 2 ? 0 : 12,
+  endOn: i % 2 === 1,
   tone: i % 2 ? '#2b2820' : '#302d24',
 }));
 
@@ -143,28 +148,28 @@ const frets = Array.from({ length: 9 }, (_, i) => -52 - i * 4.4)
 
   <!-- stacked logs with notched ends poking out at the corners -->
   <g>
-    {logs.map(({ y, over, tone }) => <rect x={W.x0 - over} y={y} width={W.x1 - W.x0 + over * 2} height={logH} rx={logH / 2} fill={tone}></rect>)}
+    {logs.map(({ y, over, tone }) => <rect x={W.x0 - over} y={y} width={W.x1 - W.x0 + over * 2} height={logH} rx="2.5" fill={tone}></rect>)}
   </g>
   <path d={logLight} style="fill: var(--carve); opacity: calc(var(--carve-op) * 0.4)"></path>
   <g stroke="#15140f" stroke-width="1.4">
     {logs.map(({ y }) => <path d={`M${W.x0} ${y + logH - 0.5} H${W.x1}`}></path>)}
   </g>
-  <g>
-    {
-      logs.flatMap(({ y, over }) => [
-        <ellipse cx={W.x0 - over + 4} cy={y + logH / 2} rx="4.2" ry="6" fill="#4a4537"></ellipse>,
-        <ellipse cx={W.x1 + over - 4} cy={y + logH / 2} rx="4.2" ry="6" fill="#4a4537"></ellipse>,
-      ])
-    }
-  </g>
-  <g fill="none" stroke="#2a271f" stroke-width="0.9">
-    {
-      logs.flatMap(({ y, over }) => [
-        <ellipse cx={W.x0 - over + 4} cy={y + logH / 2} rx="2" ry="3"></ellipse>,
-        <ellipse cx={W.x1 + over - 4} cy={y + logH / 2} rx="2" ry="3"></ellipse>,
-      ])
-    }
-  </g>
+  <!-- side-wall log ends facing the viewer, with growth rings -->
+  {
+    logs
+      .filter((l) => l.endOn)
+      .flatMap(({ y }) =>
+        [W.x0 - 3, W.x1 + 3].map((cx) => (
+          <g>
+            <circle cx={cx} cy={y + logH / 2} r="8.4" fill="#1a1813"></circle>
+            <circle cx={cx} cy={y + logH / 2} r="7.4" fill="#4d4738"></circle>
+            <circle cx={cx} cy={y + logH / 2} r="4.6" fill="none" stroke="#3a352a" stroke-width="0.9"></circle>
+            <circle cx={cx} cy={y + logH / 2} r="2" fill="none" stroke="#3a352a" stroke-width="0.9"></circle>
+            <path d={`M${cx - 5.5} ${y + logH / 2 - 3.5} a7 7 0 0 1 8 -3.4`} fill="none" style="stroke: var(--carve); opacity: calc(var(--carve-op) * 0.9)" stroke-width="1"></path>
+          </g>
+        )),
+      )
+  }
 
   <!-- shadow under the eaves anchors the roof to the walls -->
   <path
@@ -196,26 +201,29 @@ const frets = Array.from({ length: 9 }, (_, i) => -52 - i * 4.4)
     <path d={taper(1177, 696, 1177, 776, 1, 0)} style="fill: var(--carve); opacity: calc(var(--carve-op) * 0.8)"></path>
   </g>
 
-  <!-- porch: floor, posts, roof -->
+  <!-- porch: full-width floor, roof on posts -->
   <g>
-    <path d="M1034 780 h190 v9 h-190 Z" fill="#3a3329"></path>
-    <path d={taper(1034, 780, 1224, 780, 1, 0)} style="fill: var(--carve); opacity: calc(var(--carve-op) * 0.7)"></path>
+    <path d="M1026 780 h312 v9 h-312 Z" fill="#3a3329"></path>
+    <path d={taper(1026, 780, 1338, 780, 1, 0)} style="fill: var(--carve); opacity: calc(var(--carve-op) * 0.7)"></path>
     <path d="M1104 789 h66 v8 h-66 Z M1098 797 h78 v8 h-78 Z" fill="#33302a"></path>
-    <rect x="1040" y="668" width="7" height="112" fill="#2f2c24"></rect>
-    <rect x="1210" y="668" width="7" height="112" fill="#2f2c24"></rect>
-    <path d={taper(1046, 670, 1046, 778, 0.8, 0) + taper(1216, 670, 1216, 778, 0.8, 0)} style="fill: var(--carve); opacity: calc(var(--carve-op) * 0.6)"></path>
-    <path d="M1030 656 L1218 656 L1222 668 L1026 668 Z" fill="#1f1d18"></path>
-    <path d="M1026 668 h196 v4 h-196 Z" fill="#141310"></path>
-    <path d={taper(1030, 656, 1218, 656, 1.1, 0)} style="fill: var(--carve); opacity: calc(var(--carve-op) * 1.2)"></path>
-    <path d="M1050 656 q10 -7 22 0 Z M1096 656 q14 -8 26 0 Z M1170 656 q9 -6 20 0 Z" fill="#3b5530"></path>
+    <rect x="1032" y="648" width="7" height="132" fill="#2f2c24"></rect>
+    <rect x="1310" y="648" width="7" height="132" fill="#2f2c24"></rect>
+    <path d={taper(1038, 650, 1038, 778, 0.8, 0) + taper(1316, 650, 1316, 778, 0.8, 0)} style="fill: var(--carve); opacity: calc(var(--carve-op) * 0.6)"></path>
+    <path d="M1018 636 L1342 636 L1346 648 L1014 648 Z" fill="#1f1d18"></path>
+    <path d="M1014 648 h332 v4 h-332 Z" fill="#141310"></path>
+    <path d={taper(1018, 636, 1342, 636, 1.1, 0)} style="fill: var(--carve); opacity: calc(var(--carve-op) * 1.2)"></path>
+    <path d="M1040 636 q10 -7 22 0 Z M1112 636 q14 -8 26 0 Z M1196 636 q9 -6 20 0 Z M1268 636 q12 -7 24 0 Z" fill="#3b5530"></path>
+    <path d={taper(1124, 650, 1123, 664, 1.1, 0) + taper(1280, 650, 1281, 668, 1.1, 0)} fill="#3b5530"></path>
   </g>
 
-  <!-- stone foundation either side of the porch -->
-  <g fill="#3b392f" stroke="#1a1914" stroke-width="1.3">
-    <path d="M1018 782 q0 -3 4 -3 h12 q3 0 3 3 v10 q0 3 -3 3 h-12 q-4 0 -4 -3 Z"></path>
-    <path d="M1226 782 q0 -3 4 -3 h30 q3 0 3 3 v12 q0 3 -3 3 h-30 q-4 0 -4 -3 Z"></path>
-    <path d="M1266 781 q0 -3 4 -3 h24 q3 0 3 3 v13 q0 3 -3 3 h-24 q-4 0 -4 -3 Z"></path>
-    <path d="M1300 782 q0 -3 4 -3 h34 q3 0 3 3 v11 q0 3 -3 3 h-34 q-4 0 -4 -3 Z"></path>
+  <!-- stone foundation under the porch -->
+  <g fill="#3b392f" stroke="#1a1914" stroke-width="1.2">
+    <path d="M1020 790 h26 q3 0 3 3 v6 q0 2 -3 2 h-26 q-3 0 -3 -2 v-6 q0 -3 3 -3 Z"></path>
+    <path d="M1052 790 h40 q3 0 3 3 v6 q0 2 -3 2 h-40 q-3 0 -3 -2 v-6 q0 -3 3 -3 Z"></path>
+    <path d="M1182 790 h34 q3 0 3 3 v6 q0 2 -3 2 h-34 q-3 0 -3 -2 v-6 q0 -3 3 -3 Z"></path>
+    <path d="M1222 790 h46 q3 0 3 3 v6 q0 2 -3 2 h-46 q-3 0 -3 -2 v-6 q0 -3 3 -3 Z"></path>
+    <path d="M1274 790 h28 q3 0 3 3 v6 q0 2 -3 2 h-28 q-3 0 -3 -2 v-6 q0 -3 3 -3 Z"></path>
+    <path d="M1308 790 h30 q3 0 3 3 v6 q0 2 -3 2 h-30 q-3 0 -3 -2 v-6 q0 -3 3 -3 Z"></path>
   </g>
 
   <!-- acoustic guitar leaning against the wall by the door -->
@@ -235,6 +243,9 @@ const frets = Array.from({ length: 9 }, (_, i) => -52 - i * 4.4)
     <path d="M-1.6 -104 V-11 M0 -104 V-11 M1.6 -104 V-11" stroke="#e8e2d0" stroke-width="0.35" opacity="0.7"></path>
     <path d="M15 -39 C15 -34 12 -31 12.5 -28 C13 -24 19 -22 19 -15" fill="none" stroke="#f4d6a6" stroke-width="1.6" style="opacity: calc(0.15 + var(--window) * 0.5)"></path>
   </g>
+
+  <!-- the goldens, asleep under the window -->
+  <Goldens x={1218} y={780} scale={0.86} />
 
   <!-- roof: thick slab, fascia board, shingle cuts, moonlit rim, moss -->
   <path

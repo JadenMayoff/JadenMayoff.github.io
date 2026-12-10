@@ -65,7 +65,7 @@
   --sky-0: #3a4e62; --sky-1: #7f8c9a; --sky-2: #c9a99a; --sky-3: #3c4c46; --sky-4: #121a15;
   --ink-mtn: #4f5c68; --ink-far: #3b4a4d; --ink-mid: #24322d; --ink-near: #0d1511;
   --carve: #ecdccc; --carve-op: 0.4; --fog: #dcc8c0;
-  --orb: #f6e3c8; --orb-glow: #f3d2b0; --orb-x: 340px; --orb-y: 246px; --orb-op: 0.9; --glow-op: 0.45;
+  --orb: #f6e3c8; --orb-glow: #f3d2b0; --orb-x: 880px; --orb-y: 318px; --orb-op: 0.9; --glow-op: 0.45;
   --tint: #a9c2dc; --tint-op: 0.3; --fireflies: 0.3; --motes: 0.35; --window: 0.55;
 }
 [data-mood='day'] {
