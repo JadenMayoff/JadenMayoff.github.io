@@ -4,6 +4,9 @@ import TopNav from '../components/TopNav.astro';
 import ForestScene from '../components/scene/ForestScene.astro';
 import JournalOnStump from '../components/scene/JournalOnStump.astro';
 import { site } from '../site';
+import { journalSize } from '../lib/journal';
+
+const totalEntries = await journalSize();
 ---
 
 <Base mood>
@@ -37,7 +40,7 @@ import { site } from '../site';
 
     <p class="found">
       <span class="dot" aria-hidden="true"></span>
-      Entries found: <span data-found>0</span> / {site.totalEntries}
+      Entries found: <span data-found>0</span> / {totalEntries}
     </p>
   </div>
 </Base>

@@ -6,6 +6,4 @@ export const site = {
   lookingFor: '[stage / internship]',
   startDate: '[month, year]',
   github: 'https://github.com/JadenMayoff',
-  /** Total journal pages a visitor can "find" (updated once the journal exists). */
-  totalEntries: 6,
 };
