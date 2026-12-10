@@ -174,17 +174,16 @@ a {
   }
 }
 
-/* Custom cursor: a pressed leaf, tip = click point. Over anything clickable it
-   turns firefly-yellow with a small glow. Native CSS cursors, so no lag;
-   mouse and trackpad only. */
+/* Custom cursor: a dark ink arrow with a cream outline, rust over anything
+   clickable. Native CSS cursors, so no lag; mouse and trackpad only. */
 :root {
   --cursor: auto;
   --cursor-pointer: pointer;
 }
 @media (pointer: fine) {
   :root {
-    --cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M2.2 2.2 C12 2.6 21.5 6.8 23.6 15.2 C24.6 19.4 23.4 22.6 22.4 23.6 C18.6 24.2 12.4 22.4 8.2 17.6 C4.4 13.2 2.6 8 2.2 2.2 Z' fill='%23e9dfc4' stroke='%23121b14' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M3.4 3.4 C9 9 15.4 15.6 22 23 M22.4 23.6 L28.6 29.4' fill='none' stroke='%23556b45' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M8.4 8.8 L12.6 7.4 M12 12.6 L17.6 11.2 M15.4 16.4 L21 15.8 M8.8 9.2 L7.4 13.4 M12.4 13 L11.6 18 M16 16.8 L15.6 21.4' fill='none' stroke='%23556b45' stroke-width='0.9' stroke-linecap='round' opacity='0.8'/%3E%3C/svg%3E") 2 2, auto;
-    --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='4' cy='4' r='4.2' fill='%23fff6c8' opacity='0.55'/%3E%3Cpath d='M2.2 2.2 C12 2.6 21.5 6.8 23.6 15.2 C24.6 19.4 23.4 22.6 22.4 23.6 C18.6 24.2 12.4 22.4 8.2 17.6 C4.4 13.2 2.6 8 2.2 2.2 Z' fill='%23f3e7a1' stroke='%23121b14' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M3.4 3.4 C9 9 15.4 15.6 22 23 M22.4 23.6 L28.6 29.4' fill='none' stroke='%238a6a2a' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M8.4 8.8 L12.6 7.4 M12 12.6 L17.6 11.2 M15.4 16.4 L21 15.8 M8.8 9.2 L7.4 13.4 M12.4 13 L11.6 18 M16 16.8 L15.6 21.4' fill='none' stroke='%238a6a2a' stroke-width='0.9' stroke-linecap='round' opacity='0.8'/%3E%3C/svg%3E") 2 2, pointer;
+    --cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M3.2 2.4 C3.1 8 3.3 14 3.4 19.8 L7.9 15.7 L10.9 22.6 L14 21.2 L11 14.5 L17.2 14.1 C12.4 10 7.8 6.1 3.2 2.4 Z' fill='%2316231a' stroke='%23efe6d2' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+    --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='4' cy='4' r='4.2' fill='%23fff6c8' opacity='0.55'/%3E%3Cpath d='M3.2 2.4 C3.1 8 3.3 14 3.4 19.8 L7.9 15.7 L10.9 22.6 L14 21.2 L11 14.5 L17.2 14.1 C12.4 10 7.8 6.1 3.2 2.4 Z' fill='%23a4532e' stroke='%23efe6d2' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, pointer;
   }
   html {
     cursor: var(--cursor);
