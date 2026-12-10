@@ -1,6 +1,6 @@
 /**
- * Fireflies drift toward the cursor when it comes near, circle it lazily,
- * and wander back when it leaves. Mouse/trackpad only; off for reduced motion.
+ * Fireflies are shy: when the cursor comes close they drift a little way
+ * away from it, then wander back home once it has gone. Mouse/trackpad only; off for reduced motion.
  * Each firefly's wrapper <g data-ff> gets an SVG translate in scene units;
  * its own CSS bobbing animation keeps running inside.
  */
@@ -10,8 +10,8 @@ const group = document.querySelector<SVGGElement>('[data-fireflies]');
 const fine = window.matchMedia('(pointer: fine)');
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-const RADIUS = 210; // scene units: how close the cursor must be
-const MAX_PULL = 90; // furthest a firefly will travel from home
+const RADIUS = 150; // scene units: how close the cursor must be
+const MAX_PUSH = 34; // furthest a firefly will drift from home
 
 interface Fly {
   el: SVGGElement;
@@ -53,17 +53,16 @@ if (svg && group && fine.matches && !reduce.matches) {
         const dy = pointer.y - f.y;
         const d = Math.hypot(dx, dy);
         if (d < RADIUS) {
-          // Closer cursor = stronger pull; stop short so they hover around
-          // it, with a slow orbit so they don't stack on one point.
-          const pull = Math.min(MAX_PULL, d * 0.75) * (1 - d / RADIUS) ** 0.6;
-          const k = d > 0 ? pull / d : 0;
-          tx = dx * k + Math.cos(t * 0.9 + f.phase) * 14;
-          ty = dy * k + Math.sin(t * 1.1 + f.phase) * 10;
+          // Closer cursor = bigger nudge away, with a faint wobble.
+          const push = MAX_PUSH * (1 - d / RADIUS) ** 1.5;
+          const k = d > 0 ? push / d : 0;
+          tx = -dx * k + Math.cos(t * 0.7 + f.phase) * 2.5;
+          ty = -dy * k + Math.sin(t * 0.8 + f.phase) * 2;
         }
       }
       // Ease toward the target: slow, floaty.
-      f.ox += (tx - f.ox) * 0.035;
-      f.oy += (ty - f.oy) * 0.035;
+      f.ox += (tx - f.ox) * 0.02;
+      f.oy += (ty - f.oy) * 0.02;
       if (Math.abs(f.ox) < 0.05 && Math.abs(f.oy) < 0.05 && !tx && !ty) {
         f.ox = 0;
         f.oy = 0;
