@@ -73,7 +73,7 @@
   --ink-mtn: #536b64; --ink-far: #425a52; --ink-mid: #2a3f34; --ink-near: #0f1913;
   --carve: #e6ecdc; --carve-op: 0.36; --fog: #dde6da;
   --orb: #f4f1de; --orb-glow: #f4f1de; --orb-x: 880px; --orb-y: 80px; --orb-op: 0.3; --glow-op: 0.4;
-  --tint: #ddeedc; --tint-op: 0.35; --fireflies: 0; --motes: 0.9; --window: 0;
+  --tint: #ddeedc; --tint-op: 0.35; --fireflies: 0; --motes: 0.9; --window: 0.6;
 }
 [data-mood='dusk'] {
   --sky-0: #34324a; --sky-1: #6e4a4e; --sky-2: #b0694a; --sky-3: #3a3a2c; --sky-4: #121810;

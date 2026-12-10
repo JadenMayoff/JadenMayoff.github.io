@@ -4,7 +4,8 @@
  * them on the couch: the big cream one stretched on its side with its head
  * down, the smaller golden one curled up with its head resting on its back.
  *
- * Local coordinates: x 0 → ~112, y = 0 is the porch floor.
+ * They sleep on a round bolster dog bed. Local coordinates: x -10 → ~122,
+ * y = 0 is the porch floor.
  */
 import { taper } from '../../lib/ink';
 
@@ -29,7 +30,14 @@ const furDark = [
 
 <g class="goldens" transform={`translate(${x} ${y}) scale(${scale})`}>
   <!-- soft shadow on the boards -->
-  <ellipse cx="56" cy="0.5" rx="58" ry="3" fill="#0b0b08" opacity="0.55"></ellipse>
+  <ellipse cx="56" cy="1.5" rx="68" ry="3.5" fill="#0b0b08" opacity="0.6"></ellipse>
+
+  <!-- dog bed: back bolster, cushion -->
+  <path d="M-9 1 C-13 -9 -6 -20 10 -23 C40 -27 76 -27 104 -23 C120 -20 126 -9 121 1 Z" fill="#6e3a26"></path>
+  <path d="M-6 -6 C-6 -14 2 -20 14 -21 C42 -24 76 -24 102 -21 C114 -20 119 -14 118 -6" fill="none" stroke="#8f5136" stroke-width="2.2" stroke-linecap="round"></path>
+  <ellipse cx="56" cy="-3" rx="60" ry="5.5" fill="#c9b79a"></ellipse>
+  <ellipse cx="56" cy="-3.6" rx="54" ry="3.6" fill="#b5a283"></ellipse>
+  <g transform="translate(0 -3)">
 
   <!-- golden one: curled body (behind) with a feathery tail tucked round -->
   <g class="breathe b">
@@ -65,6 +73,12 @@ const furDark = [
     <path d="M47 -22 C50 -25 56 -26 61 -24"></path>
     <path d="M66 -23 C76 -26 90 -25 100 -19"></path>
   </g>
+  </g>
+
+  <!-- dog bed: front rim, tucked in front of their bellies -->
+  <path d="M-10 2 C-12 -3 -8 -6 0 -6 C30 -7 82 -7 112 -6 C120 -6 124 -3 122 2 Z" fill="#7d4430"></path>
+  <path d="M-4 -3 C30 -4.5 82 -4.5 116 -3" fill="none" stroke="#e2c9a4" stroke-width="0.7" stroke-dasharray="2.5 2" opacity="0.6"></path>
+  <path d="M-8 -5 C30 -6.5 82 -6.5 118 -5" fill="none" stroke="#F6CF8A" stroke-width="1" stroke-linecap="round" style="opacity: calc(var(--window) * 0.5)"></path>
 </g>
 
 <style>
