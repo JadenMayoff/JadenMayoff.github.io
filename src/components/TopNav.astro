@@ -1,5 +1,6 @@
 ---
 import { site } from '../site';
+import SoundToggle from './SoundToggle.astro';
 
 interface Props {
   /** Show the time-of-day button (landing only). */
@@ -15,6 +16,7 @@ const { timeButton = false } = Astro.props;
     <li><a href="/journal/#projects">Projects</a></li>
     <li><a href="/journal/#beyond">Beyond code</a></li>
     <li><a class="plain" href="/plain/">Plain view</a></li>
+    <li><SoundToggle /></li>
     {
       timeButton && (
         <li>
@@ -86,7 +88,7 @@ const { timeButton = false } = Astro.props;
     background: rgba(15, 26, 19, 0.45);
     color: var(--cream);
     font: inherit;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
   .time:hover {
     border-color: var(--firefly);

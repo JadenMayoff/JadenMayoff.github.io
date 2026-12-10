@@ -173,3 +173,26 @@ a {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Custom cursor: a hand-inked arrow (cream), firefly-yellow over anything
+   clickable. Native CSS cursors, so no lag; mouse and trackpad only. */
+:root {
+  --cursor: auto;
+  --cursor-pointer: pointer;
+}
+@media (pointer: fine) {
+  :root {
+    --cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3.2 2.4 C3.1 8 3.3 14 3.4 19.8 L7.9 15.7 L10.9 22.6 L14 21.2 L11 14.5 L17.2 14.1 C12.4 10 7.8 6.1 3.2 2.4 Z' fill='%23efe6d2' stroke='%2316231a' stroke-width='1.7' stroke-linejoin='round'/%3E%3Cpath d='M5 6.5 L5.3 14' stroke='%2316231a' stroke-width='0.7' stroke-linecap='round' opacity='0.35'/%3E%3C/svg%3E") 3 2, auto;
+    --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='4' cy='3.5' r='3.6' fill='%23f3e7a1' opacity='0.45'/%3E%3Cpath d='M3.2 2.4 C3.1 8 3.3 14 3.4 19.8 L7.9 15.7 L10.9 22.6 L14 21.2 L11 14.5 L17.2 14.1 C12.4 10 7.8 6.1 3.2 2.4 Z' fill='%23f3e7a1' stroke='%2316231a' stroke-width='1.7' stroke-linejoin='round'/%3E%3Cpath d='M5 6.5 L5.3 14' stroke='%2316231a' stroke-width='0.7' stroke-linecap='round' opacity='0.35'/%3E%3C/svg%3E") 3 2, pointer;
+  }
+  html {
+    cursor: var(--cursor);
+  }
+  a,
+  button,
+  summary,
+  label,
+  [role='button'] {
+    cursor: var(--cursor-pointer);
+  }
+}
