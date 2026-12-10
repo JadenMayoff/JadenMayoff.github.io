@@ -1,4 +1,5 @@
 import { sfx } from './sound';
+import './fireflies';
 /**
  * Landing page behaviour: time-of-day moods, very subtle parallax, the
  * journal-opening animation, and the "entries found" counter.

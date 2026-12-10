@@ -205,12 +205,14 @@ const motes = dots(9, 30, 300, 1420, 120, 760, 0.8, 1.8);
   </g>
 
   <!-- 9. Fireflies and dust motes -->
-  <g class="fireflies" style="opacity: var(--fireflies)">
+  <g class="fireflies" style="opacity: var(--fireflies)" data-fireflies>
     {
       fireflies.map((d) => (
-        <g class="ff" style={`animation-duration: ${d.dur * 1.6}s; animation-delay: -${d.delay}s`}>
-          <circle cx={d.x} cy={d.y} r={d.r * 6} fill="url(#ffGlow)"></circle>
-          <circle cx={d.x} cy={d.y} r={d.r * 0.7} fill="#FFF6C8"></circle>
+        <g data-ff data-x={d.x} data-y={d.y}>
+          <g class="ff" style={`animation-duration: ${d.dur * 1.6}s; animation-delay: -${d.delay}s`}>
+            <circle cx={d.x} cy={d.y} r={d.r * 6} fill="url(#ffGlow)"></circle>
+            <circle cx={d.x} cy={d.y} r={d.r * 0.7} fill="#FFF6C8"></circle>
+          </g>
         </g>
       ))
     }
@@ -309,7 +311,7 @@ const motes = dots(9, 30, 300, 1420, 120, 760, 0.8, 1.8);
     .orb-rings {
       animation: none !important;
     }
-    .ff:nth-child(3n + 1) {
+    [data-ff]:nth-child(3n + 1) .ff {
       opacity: 0.35;
     }
     .mote {
