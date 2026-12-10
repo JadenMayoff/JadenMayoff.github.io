@@ -1,38 +1,224 @@
 ---
+/**
+ * Plain view: the same content as the journal (same content collection and
+ * data file), as a simple readable page that also prints cleanly.
+ */
+import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../site';
+import { about, beyond } from '../../data/journal';
+import { getProjects } from '../../lib/journal';
+
+const projects = await Promise.all(
+  (await getProjects()).map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
+);
 ---
 
-<Base title={`${site.name} · Plain view`}>
+<Base title={`${site.name} · Plain view`} description={`${site.name}: projects, skills and life beyond code, in a plain readable page.`}>
   <main id="main" class="plain">
-    <p><a href="/">← Back to the forest</a></p>
-    <h1>{site.name}</h1>
-    <p>{site.role[0].toUpperCase() + site.role.slice(1)}. Looking for a {site.lookingFor} starting {site.startDate}.</p>
-    <p><a href={site.github}>GitHub profile</a></p>
-    <h2>About</h2>
-    <p>[Short intro, background and skills.]</p>
-    <h2>Projects</h2>
-    <p>[At least three projects, each with a link to its public repository.]</p>
-    <h2>Beyond code</h2>
-    <p>[Guitar, the gym, two golden retrievers and a horse, games, nature, volunteering.]</p>
+    <nav class="top" aria-label="Views">
+      <a href="/">← Back to the forest</a>
+      <a href="/journal/">Open the journal</a>
+    </nav>
+
+    <header>
+      <h1>{site.name}</h1>
+      <p class="lede">{site.role[0].toUpperCase() + site.role.slice(1)}. {about.looking}</p>
+      <p><a href={site.github}>GitHub profile</a></p>
+    </header>
+
+    <section aria-labelledby="p-about">
+      <h2 id="p-about">About</h2>
+      {about.intro.map((p) => <p>{p}</p>)}
+      <h3>Skills</h3>
+      <dl class="skills">
+        {
+          about.skills.map((s) => (
+            <>
+              <dt>{s.label}</dt>
+              <dd>{s.note}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section aria-labelledby="p-projects">
+      <h2 id="p-projects">Projects</h2>
+      {
+        projects.map(({ entry, Content }) => (
+          <article class="project" aria-labelledby={`pp-${entry.id}`}>
+            <h3 id={`pp-${entry.id}`}>{entry.data.title}</h3>
+            <p class="meta">
+              {entry.data.date} · {entry.data.context} · {entry.data.stack.join(', ')}
+            </p>
+            <div class="project-body">
+              <Content />
+            </div>
+            <p class="links">
+              <a href={entry.data.repo}>Code on GitHub</a>
+              {entry.data.demo && (
+                <>
+                  {' · '}
+                  <a href={entry.data.demo}>Live demo</a>
+                </>
+              )}
+            </p>
+          </article>
+        ))
+      }
+    </section>
+
+    <section aria-labelledby="p-beyond">
+      <h2 id="p-beyond">Beyond code</h2>
+      {
+        beyond.map((b) => (
+          <>
+            <h3>{b.heading}</h3>
+            <ul class="beyond">
+              {b.items.map((it) => (
+                <li>
+                  <strong>{it.title}.</strong> {it.note}
+                </li>
+              ))}
+            </ul>
+          </>
+        ))
+      }
+    </section>
   </main>
 </Base>
 
 <style>
   .plain {
-    max-width: 680px;
+    max-width: 700px;
     margin: 0 auto;
-    padding: 56px 24px 80px;
+    padding: 40px 24px 80px;
     font-size: 19px;
     line-height: 1.6;
   }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+  }
+  .top a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
   h1,
-  h2 {
+  h2,
+  h3 {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 600;
+    line-height: 1.15;
   }
   h1 {
-    font-size: 48px;
-    margin-bottom: 8px;
+    font-size: clamp(38px, 6vw, 52px);
+    margin: 32px 0 8px;
+  }
+  h2 {
+    font-size: 32px;
+    margin: 56px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(233, 225, 200, 0.25);
+  }
+  h3 {
+    font-size: 23px;
+    margin: 28px 0 6px;
+  }
+  .lede {
+    color: var(--muted);
+  }
+  .skills {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 20px;
+  }
+  .skills dt {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    padding-top: 4px;
+    color: var(--muted);
+  }
+  .skills dd {
+    margin: 0;
+  }
+  .meta {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .project-body :global(h2) {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin: 16px 0 4px;
+    padding: 0;
+    border: 0;
+    color: var(--muted);
+  }
+  .project-body :global(p) {
+    margin: 0;
+  }
+  .project-body :global(ul),
+  .beyond {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+  .links a {
+    display: inline-block;
+    padding: 10px 0;
+  }
+
+  @media (max-width: 560px) {
+    .skills {
+      grid-template-columns: 1fr;
+    }
+    .skills dd {
+      margin-bottom: 8px;
+    }
+  }
+
+  @media print {
+    :global(body) {
+      background: #fff !important;
+      color: #000 !important;
+    }
+    .plain {
+      max-width: none;
+      padding: 0;
+      font-size: 12pt;
+      color: #000;
+    }
+    .top,
+    :global(.skip-link) {
+      display: none;
+    }
+    .lede,
+    .meta,
+    .skills dt,
+    .project-body :global(h2) {
+      color: #333;
+    }
+    h2 {
+      border-color: #999;
+    }
+    .project {
+      break-inside: avoid;
+    }
+    a {
+      color: #000;
+    }
+    .links a::after {
+      content: ' (' attr(href) ')';
+      font-size: 10pt;
+    }
   }
 </style>

@@ -1,31 +1,824 @@
 ---
+/**
+ * The field journal: an open book with three tabbed sections (About, Field
+ * entries, Beyond code). Each "spread" is two facing pages. Without JS all
+ * spreads are shown one after another; with JS (src/scripts/journal.ts) one
+ * spread shows at a time, with page flips, a pager, keyboard and swipe.
+ */
+import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Handwriting from '../../components/Handwriting.astro';
+import InkSketch from '../../components/journal/InkSketch.astro';
+import Taped from '../../components/journal/Taped.astro';
+import { site } from '../../site';
+import { about, beyond } from '../../data/journal';
+import { getProjects } from '../../lib/journal';
+import { treeline, dots, rng } from '../../lib/ink';
+
+const projects = await Promise.all(
+  (await getProjects()).map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
+);
+
+type Section = 'about' | 'entries' | 'beyond';
+const spreads: { id: string; section: Section; title: string }[] = [
+  { id: 'about', section: 'about', title: 'About' },
+  ...projects.map(({ entry }) => ({ id: `entry-${entry.id}`, section: 'entries' as const, title: entry.data.title })),
+  ...beyond.map((b, i) => ({ id: `beyond-${i + 1}`, section: 'beyond' as const, title: b.heading })),
+];
+const total = spreads.length;
+const pad = (n: number) => String(n).padStart(2, '0');
+
+// Background: dark pines and drifting fireflies around the book.
+const bgTrees = treeline({
+  seed: 77, count: 26, x0: -60, x1: 1500, base: 960, baseJitter: 20,
+  hMin: 260, hMax: 520, widthRatio: 0.34, leafyChance: 0, carveDensity: 0.5,
+});
+const flies = dots(13, 16, 20, 1420, 80, 900, 1.6, 2.8);
+const leafR = rng(91);
+const leaves = Array.from({ length: 5 }, (_, i) => ({
+  left: Math.round(8 + leafR() * 84),
+  dur: Math.round(16 + leafR() * 10),
+  delay: Math.round(i * 5 + leafR() * 4),
+  hue: ['#7a5a2e', '#8c6a3a', '#5e6e3a', '#9a5a30', '#6b5b3e'][i],
+}));
 ---
 
-<Base title="Field Journal">
-  <main id="main" class="wip arrive">
-    <a href="/">← Back to the forest</a>
-    <h1>The journal is being written.</h1>
-    <p>Field entries are on their way. In the meantime, the <a href="/plain/">plain view</a> has everything.</p>
-  </main>
+<Base title={`Field Journal · ${site.name}`} description={`The field journal of ${site.name}: projects, skills and life beyond code.`}>
+  <div class="journal-scene">
+    <svg class="bg" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <path d={bgTrees.fill} fill="#0d1610"></path>
+      <path d={bgTrees.carve} fill="#2c4434" opacity="0.5"></path>
+    </svg>
+    <div class="flies" aria-hidden="true">
+      {
+        flies.map((d) => (
+          <span style={`left:${((d.x / 1440) * 100).toFixed(1)}%;top:${((d.y / 960) * 100).toFixed(1)}%;animation-duration:${d.dur * 2}s,${d.dur}s;animation-delay:-${d.delay}s,-${d.delay}s`} />
+        ))
+      }
+    </div>
+    <div class="leaves" aria-hidden="true">
+      {
+        leaves.map((l) => (
+          <svg viewBox="0 0 20 28" style={`left:${l.left}%;animation-duration:${l.dur}s;animation-delay:${l.delay}s;color:${l.hue}`}>
+            <path d="M10 1 C18 8 18 20 10 27 C2 20 2 8 10 1 Z" fill="currentColor" />
+            <path d="M10 3 V26" stroke="#2b2a26" stroke-width="0.8" opacity="0.5" />
+          </svg>
+        ))
+      }
+    </div>
+
+    <header class="topbar">
+      <a href="/">← Back to the forest</a>
+      <div class="topbar-right">
+        <a href="/plain/">Plain view</a>
+        <p class="found"><span class="dot" aria-hidden="true"></span>Entries found: <span data-found>0</span> / {total}</p>
+      </div>
+    </header>
+
+    <main id="main" class="book-wrap arrive">
+      <h1 class="visually-hidden">{site.name}'s field journal</h1>
+
+      <nav class="tabs" aria-label="Journal sections">
+        <a class="tab tab-about" href="#about" data-tab="about">About</a>
+        <a class="tab tab-entries" href="#entries" data-tab="entries">Field entries</a>
+        <a class="tab tab-beyond" href="#beyond" data-tab="beyond">Beyond code</a>
+      </nav>
+
+      <div class="book" data-book>
+        <div class="pages" data-pages>
+          <!-- About ------------------------------------------------------- -->
+          <article class="spread" id="about" data-section="about" aria-labelledby="about-title">
+            <div class="page left">
+              <p class="label">PAGE 01 · NOTES ON THE AUTHOR</p>
+              <h2 id="about-title" class="title">{site.name}</h2>
+              <Handwriting text={`${site.role}, writing things down as I go`} class="margin" />
+              {about.intro.map((p) => <p class="body">{p}</p>)}
+              <div class="looking">
+                <p class="label">LOOKING FOR</p>
+                <p class="body">{about.looking}</p>
+              </div>
+              <div class="actions">
+                <a class="btn primary" href={site.github}>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 18c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" /></svg>
+                  GitHub profile
+                </a>
+              </div>
+            </div>
+            <div class="page right">
+              <Taped placeholder="[Photo of you]" caption={about.photoCaption} tilt={-2} />
+              <p class="label">SKILLS, AS OBSERVED</p>
+              <dl class="skills">
+                {
+                  about.skills.map((s) => (
+                    <div>
+                      <dt>{s.label}</dt>
+                      <dd>{s.note}</dd>
+                    </div>
+                  ))
+                }
+              </dl>
+            </div>
+          </article>
+
+          <!-- Field entries --------------------------------------------------- -->
+          {
+            projects.map(({ entry, Content }, i) => (
+              <article class="spread" id={`entry-${entry.id}`} data-section="entries" aria-labelledby={`t-${entry.id}`}>
+                <div class="page left">
+                  <p class="label">
+                    FIELD ENTRY {pad(i + 1)} · LOGGED {entry.data.date.toUpperCase()}
+                  </p>
+                  <h2 id={`t-${entry.id}`} class="title">
+                    {entry.data.title}
+                  </h2>
+                  <Handwriting text={entry.data.marginNote} class="margin" />
+                  <div class="field">
+                    <p class="label">HABITAT</p>
+                    <ul class="chips">
+                      {entry.data.stack.map((t) => (
+                        <li>{t}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div class="field entry-body">
+                    <Content />
+                  </div>
+                  <p class="context">Context: {entry.data.context}</p>
+                  <div class="actions">
+                    <a class="btn primary" href={entry.data.repo}>
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5" /></svg>
+                      View the code on GitHub
+                    </a>
+                    {entry.data.demo && (
+                      <a class="btn" href={entry.data.demo}>
+                        Live demo
+                      </a>
+                    )}
+                  </div>
+                </div>
+                <div class="page right">
+                  <Taped
+                    src={entry.data.screenshot}
+                    alt={`Screenshot of ${entry.data.title}`}
+                    placeholder="[Project screenshot]"
+                    tilt={1.5}
+                    wide
+                  />
+                  <figure class="sketch">
+                    <InkSketch kind={entry.data.sketch} label={`Ink sketch for ${entry.data.title}`} />
+                    <figcaption>
+                      <Handwriting text={entry.data.caption} />
+                    </figcaption>
+                  </figure>
+                </div>
+              </article>
+            ))
+          }
+
+          <!-- Beyond code ----------------------------------------------------- -->
+          {
+            beyond.map((b, i) => (
+              <article class="spread" id={`beyond-${i + 1}`} data-section="beyond" aria-labelledby={`b-${i}`}>
+                <div class="page left">
+                  <p class="label">{b.label}</p>
+                  <h2 id={`b-${i}`} class="title">
+                    {b.heading}
+                  </h2>
+                  <ul class="beyond">
+                    {b.items.map((it) => (
+                      <li>
+                        <h3>{it.title}</h3>
+                        <p class="body">{it.note}</p>
+                        {it.aside && <Handwriting text={it.aside} class="aside" />}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div class="page right">
+                  <Taped placeholder={i === 0 ? '[Photo: the goldens, or the horse]' : '[Photo: guitar, gym or a favourite spot]'} tilt={i === 0 ? 2 : -1.5} />
+                  <figure class="sketch">
+                    <InkSketch kind={b.sketch} />
+                    <figcaption>
+                      <Handwriting text={b.caption} />
+                    </figcaption>
+                  </figure>
+                </div>
+              </article>
+            ))
+          }
+
+          <div class="leaf" aria-hidden="true" data-leaf></div>
+        </div>
+
+        <div class="pager">
+          <button type="button" class="pager-btn" data-prev>← <span class="pw">Previous</span></button>
+          <div class="pager-mid">
+            <span data-pos>Page 1 of {total}</span>
+            <div class="pager-dots">
+              {spreads.map((s, i) => <button type="button" class="leaf-dot" data-go={i} aria-label={`Go to page ${i + 1}: ${s.title}`} />)}
+            </div>
+          </div>
+          <button type="button" class="pager-btn" data-next><span class="pw">Next</span> →</button>
+        </div>
+        <span class="ribbon" aria-hidden="true"></span>
+      </div>
+    </main>
+
+    <p class="visually-hidden" aria-live="polite" data-announce></p>
+  </div>
 </Base>
 
+<script>
+  import '../../scripts/journal';
+</script>
+
 <style>
-  .wip {
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 64px 24px;
-    font-size: 19px;
-    line-height: 1.6;
+  .journal-scene {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 40%, #233626, #121d15 75%);
+    padding: 22px clamp(14px, 3vw, 40px) 120px;
+    isolation: isolate;
   }
-  .wip > a:first-child {
+  .bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+
+  /* Ambient: fireflies, falling leaves -------------------------------- */
+  .flies span {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--firefly);
+    box-shadow: 0 0 10px 3px rgba(243, 231, 161, 0.55);
+    animation-name: fly-drift, fly-flick;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    z-index: -1;
+  }
+  @keyframes fly-drift {
+    0%, 100% { transform: translate(0, 0); }
+    33% { transform: translate(14px, -18px); }
+    66% { transform: translate(-10px, -8px); }
+  }
+  @keyframes fly-flick {
+    0%, 100% { opacity: 0.1; }
+    50% { opacity: 1; }
+  }
+  .leaves svg {
+    position: absolute;
+    top: -40px;
+    width: 16px;
+    height: 22px;
+    opacity: 0;
+    animation: leaf-fall linear infinite;
+    z-index: -1;
+  }
+  @keyframes leaf-fall {
+    0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+    8% { opacity: 0.8; }
+    50% { transform: translate(80px, 52vh) rotate(200deg); }
+    92% { opacity: 0.7; }
+    100% { transform: translate(10px, 110vh) rotate(420deg); opacity: 0; }
+  }
+
+  /* Top bar --------------------------------------------------------- */
+  .topbar {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 24px;
     font-family: var(--font-mono);
     font-size: 14px;
   }
-  h1 {
+  .topbar a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+  }
+  .topbar a:hover {
+    color: var(--firefly);
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .found {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--firefly);
+    box-shadow: 0 0 10px var(--firefly);
+  }
+
+  /* Book ------------------------------------------------------------ */
+  .book-wrap {
+    position: relative;
+    max-width: 1240px;
+    margin: 24px auto 0;
+    display: flex;
+    align-items: flex-start;
+    perspective: 2400px;
+  }
+  .book {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .pages {
+    position: relative;
+    border-radius: 6px 6px 0 0;
+    box-shadow:
+      0 40px 70px rgba(0, 0, 0, 0.55),
+      6px 0 0 #d8ccae,
+      10px 2px 0 #cbbe9e,
+      -6px 0 0 #d8ccae,
+      -10px 2px 0 #cbbe9e;
+    transform-style: preserve-3d;
+    color: var(--ink);
+  }
+  .spread {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 620px;
+  }
+  /* With JS, show one spread at a time. */
+  :global(html.js) .spread:not(.is-active) {
+    display: none;
+  }
+  /* Without JS, spreads stack like a long notebook. */
+  :global(html:not(.js)) .spread + .spread {
+    border-top: 2px dashed #cbbe9e;
+  }
+
+  .page {
+    position: relative;
+    padding: 48px clamp(24px, 4vw, 56px) 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+    /* paper grain */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0 0.18 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .page.left {
+    background-color: #efe6d2;
+    background-image:
+      linear-gradient(90deg, transparent 84%, rgba(120, 95, 55, 0.22)),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0 0.18 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+    border-radius: 6px 0 0 0;
+  }
+  .page.right {
+    background-color: #ece2cb;
+    background-image:
+      linear-gradient(90deg, rgba(120, 95, 55, 0.24), transparent 15%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0 0.18 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+    border-radius: 0 6px 0 0;
+    align-items: center;
+  }
+
+  /* Type on the page */
+  .label {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: #6b5b3e;
+  }
+  .title {
+    margin: -6px 0 0;
     font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(32px, 3.4vw, 46px);
+    line-height: 1.05;
+  }
+  .page :global(.margin) {
+    margin-top: -10px;
+    font-size: 24px;
+    line-height: 1.15;
+    color: var(--rust);
+  }
+  .body {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  .looking {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    border: 1px dashed #8a7a58;
+    border-radius: 3px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chips li {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 6px 12px;
+    border: 1px solid #8a7a58;
+    border-radius: 3px;
+  }
+  /* Markdown body: "Observations" and "Field notes" */
+  .entry-body :global(h2) {
+    margin: 6px 0 0;
+    font-family: var(--font-mono);
     font-weight: 400;
-    font-size: 44px;
-    line-height: 1.1;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #6b5b3e;
+  }
+  .entry-body :global(p) {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  .entry-body :global(ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .entry-body :global(li)::before {
+    content: '— ';
+  }
+  .context {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: #6b5b3e;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 0 20px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+  }
+  .btn:hover {
+    background: rgba(43, 42, 38, 0.08);
+  }
+  .btn.primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .btn.primary:hover {
+    background: var(--rust);
+    border-color: var(--rust);
+  }
+  .skills {
+    width: 100%;
+    max-width: 440px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .skills div {
+    display: grid;
+    grid-template-columns: 9.5em 1fr;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(138, 122, 88, 0.35);
+  }
+  .skills dt {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: #6b5b3e;
+    padding-top: 3px;
+  }
+  .skills dd {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  .beyond {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .beyond h3 {
+    margin: 0 0 4px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 22px;
+  }
+  .beyond :global(.aside) {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 21px;
+    color: var(--moss);
+    transform: rotate(-2deg);
+  }
+  .sketch {
+    width: 100%;
+    max-width: 440px;
+    margin: 6px 0 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+  }
+  .sketch :global(.ink-sketch) {
+    width: 190px;
+    flex: 0 0 auto;
+  }
+  .sketch figcaption {
+    padding-bottom: 26px;
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--moss);
+  }
+
+  /* Page flip: a blank leaf turns over the spine while the content swaps. */
+  .leaf {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    visibility: hidden;
+    pointer-events: none;
+    backface-visibility: visible;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.25);
+  }
+  .leaf.next {
+    left: 50%;
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, #cfc2a2, #ece2cb 30%, #e2d6ba);
+  }
+  .leaf.prev {
+    left: 0;
+    transform-origin: 100% 50%;
+    background: linear-gradient(90deg, #e2d6ba, #efe6d2 70%, #cfc2a2);
+  }
+  .leaf.is-turning {
+    visibility: visible;
+    transition: transform 0.72s cubic-bezier(0.45, 0.05, 0.35, 1);
+  }
+  .leaf.next.is-turning.go {
+    transform: rotateY(-180deg);
+  }
+  .leaf.prev.is-turning.go {
+    transform: rotateY(180deg);
+  }
+  .pages.is-fading .spread.is-active {
+    animation: page-fade 0.35s ease-out;
+  }
+  @keyframes page-fade {
+    from {
+      opacity: 0;
+      transform: translateX(var(--fade-from, 16px));
+    }
+  }
+
+  /* Pager strip ----------------------------------------------------- */
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px clamp(16px, 3vw, 40px);
+    background: #e4d8bd;
+    border-top: 1px solid #d3c6a6;
+    border-radius: 0 0 6px 6px;
+    box-shadow:
+      0 30px 50px rgba(0, 0, 0, 0.45),
+      6px 0 0 #d8ccae,
+      -6px 0 0 #d8ccae;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .pager-btn {
+    min-height: 44px;
+    padding: 0 8px;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .pager-btn:hover:not([aria-disabled='true']) {
+    color: var(--rust);
+  }
+  .pager-btn[aria-disabled='true'] {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .pager-mid {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .pager-dots {
+    display: flex;
+    gap: 4px;
+  }
+  .leaf-dot {
+    position: relative;
+    width: 28px;
+    height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .leaf-dot::before {
+    content: '';
+    position: absolute;
+    inset: 15px 7px;
+    border-radius: 0 12px;
+    border: 1.5px solid var(--moss);
+    transition: background 0.2s;
+  }
+  .leaf-dot.is-filled::before {
+    background: var(--moss);
+  }
+  .leaf-dot[aria-current='true']::before {
+    background: var(--rust);
+    border-color: var(--rust);
+  }
+
+  .ribbon {
+    position: absolute;
+    left: calc(50% - 64px);
+    top: calc(100% - 4px);
+    width: 22px;
+    height: 84px;
+    background: var(--rust);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+    transform-origin: 50% 0;
+    animation: sway 4s ease-in-out infinite;
+    box-shadow: inset -4px 0 0 rgba(0, 0, 0, 0.18);
+    z-index: -1;
+  }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
+
+  /* Tabs on the right edge of the book --------------------------------- */
+  .tabs {
+    order: 2;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 60px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    width: 150px;
+    padding: 0 18px;
+    white-space: nowrap;
+    border-radius: 0 6px 6px 0;
+    color: #16231a;
+    text-decoration: none;
+    box-shadow: 4px 6px 12px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s;
+  }
+  .tab:hover {
+    transform: translateX(6px);
+  }
+  .tab[aria-current='true'] {
+    width: 164px;
+    padding-left: 26px;
+    font-weight: 500;
+  }
+  .tab-about { background: #8da47a; }
+  .tab-entries { background: #c77a4e; }
+  .tab-beyond { background: #9db0be; }
+
+  /* Mobile: single column, tabs become a top bar ------------------------ */
+  @media (max-width: 900px) {
+    .book-wrap {
+      flex-direction: column;
+      align-items: stretch;
+      margin-top: 12px;
+    }
+    .tabs {
+      order: 0;
+      flex-direction: row;
+      gap: 6px;
+      padding: 0 0 0 4px;
+      font-size: 13px;
+    }
+    .tab,
+    .tab[aria-current='true'] {
+      width: auto;
+      flex: 1 1 0;
+      justify-content: center;
+      padding: 0 8px;
+      border-radius: 6px 6px 0 0;
+      box-shadow: none;
+    }
+    .tab:hover {
+      transform: none;
+    }
+    .tab[aria-current='true'] {
+      transform: translateY(-4px);
+    }
+    .spread {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+    .page.left,
+    .page.right {
+      border-radius: 0;
+      background-image: none;
+      background-color: #efe6d2;
+    }
+    .page.right {
+      padding-top: 8px;
+    }
+    .pager-mid span {
+      display: none;
+    }
+    .pager {
+      flex-wrap: nowrap;
+      padding: 4px 8px;
+    }
+    .pager-btn {
+      min-width: 44px;
+      font-size: 18px;
+    }
+    .pw {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .leaf-dot {
+      width: 24px;
+    }
+    .ribbon {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flies span,
+    .leaves svg,
+    .ribbon {
+      animation: none;
+    }
+    .leaves {
+      display: none;
+    }
   }
 </style>

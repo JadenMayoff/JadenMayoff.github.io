@@ -41,3 +41,26 @@ Running notes on decisions made while building, on top of the original project b
 - **Journal opening:** the cover has a real inside face (an endpaper with "if found, please return to the cabin"). The sequence is: swing open (0.95s), hold, zoom and fade to the forest colour, then navigate (~2s total). The journal page fades in.
 - **Background:** engraved fog lines are replaced by soft tapered wisps (the lines read as scanlines). The far treeline is mostly pines with smaller leafy trees.
 - **Framing:** `landing.ts` frames the scene on x≈860 (between the stump and the cabin) and publishes the visible region (`--vis-*`). The sun and moon path is remapped into the visible sky above the treeline, kept below the menu, and on tall screens kept to the right half and below the headline.
+
+## 2026-12-10 · Journal and plain view
+
+- **One source of content.** Projects live in `src/content/projects/*.md` (frontmatter
+  plus "Observations" and "Field notes" sections). About and Beyond code live in
+  `src/data/journal.ts`. The journal and the plain view both render from these, so
+  they can't drift apart.
+- **Placeholders, not guesses.** Every fact not yet given is in `[brackets]`. Only
+  things already shared are written out (guitar, gym, two goldens, a horse, the three
+  games). Search for `[` before submitting.
+- **Spreads.** About (1) + one spread per project + Beyond code (2). The
+  "Entries found" counter counts spreads visited, stored as ids in `fj-found`.
+- **Page flip.** A blank leaf turns over the spine (0.72s) and the content swaps
+  halfway. Phones and reduced motion get a short slide/fade instead. Works with
+  arrow keys, swipe, leaf dots, tabs and deep links (`#about`, `#entries`,
+  `#beyond`, or a spread id).
+- **No JS?** All spreads show one after another, so nothing is hidden.
+- **Ink sketches** are drawn in code (`InkSketch.astro`, `pathLength="1"`) and
+  redraw each time their page opens. Eight to choose from per project.
+- **Photos** go in `public/` and are referenced from the content (`screenshot:` per
+  project). The taped frame gives them a slightly faded, printed look so real
+  photos sit naturally on the paper.
+- **Plain view** prints cleanly: light background, link URLs written out.
