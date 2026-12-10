@@ -29,7 +29,7 @@ function audio() {
     if (!AC) return null;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = 0.9;
+    master.gain.value = 0.6;
     master.connect(ctx.destination);
     // Two seconds of soft (brown-ish) noise, reused by everything.
     noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
@@ -69,22 +69,30 @@ function startAmbient() {
   if (!c || !master || ambient) return;
   const out = c.createGain();
   out.gain.value = 0;
-  out.gain.linearRampToValueAtTime(1, c.currentTime + 2.5);
+  out.gain.linearRampToValueAtTime(1, c.currentTime + 5);
   out.connect(master);
 
-  // Wind: looped noise through a low-pass, swelling slowly.
+  // Breeze: a very quiet, heavily filtered noise bed that swells slowly,
+  // more "air" than "wind".
   const wind = noiseSource(c, true);
   const lp = c.createBiquadFilter();
   lp.type = 'lowpass';
-  lp.frequency.value = 420;
+  lp.frequency.value = 240;
+  lp.Q.value = 0.3;
+  const lp2 = c.createBiquadFilter();
+  lp2.type = 'lowpass';
+  lp2.frequency.value = 520;
+  const hp = c.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 60;
   const windGain = c.createGain();
-  windGain.gain.value = 0.11;
+  windGain.gain.value = 0.03;
   const lfo = c.createOscillator();
-  lfo.frequency.value = 0.07;
+  lfo.frequency.value = 0.045;
   const lfoDepth = c.createGain();
-  lfoDepth.gain.value = 0.06;
+  lfoDepth.gain.value = 0.012;
   lfo.connect(lfoDepth).connect(windGain.gain);
-  wind.connect(lp).connect(windGain).connect(out);
+  wind.connect(hp).connect(lp).connect(lp2).connect(windGain).connect(out);
   wind.start();
   lfo.start();
 
@@ -93,7 +101,7 @@ function startAmbient() {
   const schedule = () => {
     if (isNight()) cricket(c, out);
     else if (Math.random() < 0.6) bird(c, out);
-    timer = window.setTimeout(schedule, isNight() ? 1400 + Math.random() * 1800 : 3500 + Math.random() * 6000);
+    timer = window.setTimeout(schedule, isNight() ? 2400 + Math.random() * 3600 : 5000 + Math.random() * 8000);
   };
   timer = window.setTimeout(schedule, 1200);
 
@@ -131,7 +139,7 @@ function cricket(c: AudioContext, out: AudioNode) {
   for (let i = 0; i < pulses; i++) {
     const t = t0 + i * 0.065;
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.018, t + 0.012);
+    g.gain.linearRampToValueAtTime(0.0045 + Math.random() * 0.002, t + 0.012);
     g.gain.linearRampToValueAtTime(0, t + 0.04);
   }
   osc.connect(g).connect(pan).connect(out);
@@ -155,7 +163,7 @@ function bird(c: AudioContext, out: AudioNode) {
     osc.frequency.exponentialRampToValueAtTime(base * 1.1, t + 0.11);
     const g = c.createGain();
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.022, t + 0.015);
+    g.gain.linearRampToValueAtTime(0.006, t + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
     osc.connect(g).connect(pan);
     osc.start(t);
@@ -173,46 +181,49 @@ export function sfx(effect: Effect) {
   const t = c.currentTime + 0.005;
 
   if (effect === 'flip' || effect === 'open') {
-    // Paper: a band-passed noise sweep.
+    // A soft paper "fwip": low-passed noise that swells gently and closes
+    // down, then a muted tap as the page settles.
+    const long = effect === 'open';
+    const len = long ? 0.55 : 0.36;
     const src = noiseSource(c);
-    const bp = c.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.Q.value = 0.8;
-    bp.frequency.setValueAtTime(effect === 'flip' ? 2600 : 1600, t);
-    bp.frequency.exponentialRampToValueAtTime(700, t + 0.4);
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.Q.value = 0.4;
+    lp.frequency.setValueAtTime(2200, t);
+    lp.frequency.exponentialRampToValueAtTime(500, t + len);
     const g = c.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(effect === 'flip' ? 0.55 : 0.45, t + 0.06);
-    g.gain.exponentialRampToValueAtTime(0.001, t + (effect === 'flip' ? 0.45 : 0.7));
-    src.connect(bp).connect(g).connect(master);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(long ? 0.1 : 0.08, t + len * 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    src.connect(lp).connect(g).connect(master);
     src.start(t);
-    src.stop(t + 0.8);
-  }
-  if (effect === 'open') {
-    // Leather cover landing: a soft low thump.
+    src.stop(t + len + 0.05);
+
+    const tapAt = t + len * 0.78;
     const osc = c.createOscillator();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(110, t + 0.35);
-    osc.frequency.exponentialRampToValueAtTime(48, t + 0.6);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0, t + 0.35);
-    g.gain.linearRampToValueAtTime(0.35, t + 0.37);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
-    osc.connect(g).connect(master);
-    osc.start(t + 0.35);
-    osc.stop(t + 0.75);
+    osc.frequency.setValueAtTime(long ? 150 : 210, tapAt);
+    osc.frequency.exponentialRampToValueAtTime(long ? 70 : 140, tapAt + 0.14);
+    const tg = c.createGain();
+    tg.gain.setValueAtTime(0.0001, tapAt);
+    tg.gain.exponentialRampToValueAtTime(long ? 0.09 : 0.045, tapAt + 0.012);
+    tg.gain.exponentialRampToValueAtTime(0.0001, tapAt + 0.16);
+    osc.connect(tg).connect(master);
+    osc.start(tapAt);
+    osc.stop(tapAt + 0.2);
   }
   if (effect === 'tick') {
-    const src = noiseSource(c);
-    const hp = c.createBiquadFilter();
-    hp.type = 'highpass';
-    hp.frequency.value = 2500;
+    const osc = c.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1400, t);
+    osc.frequency.exponentialRampToValueAtTime(900, t + 0.05);
     const g = c.createGain();
-    g.gain.setValueAtTime(0.5, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
-    src.connect(hp).connect(g).connect(master);
-    src.start(t);
-    src.stop(t + 0.05);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.04, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    osc.connect(g).connect(master);
+    osc.start(t);
+    osc.stop(t + 0.08);
   }
 }
 
