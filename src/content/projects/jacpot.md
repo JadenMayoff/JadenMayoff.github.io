@@ -6,12 +6,11 @@ status: 'In progress'
 context: 'Team project, John Abbott College (with Christopher Cardoza and Luca Maiolo)'
 stack: ['Kotlin', 'Compose Multiplatform', 'Ktor', 'PostgreSQL', 'Docker']
 repo: 'https://github.com/JACpot-Student-Marketplace/JACpot-Student-Marketplace'
-sketch: mushrooms
-caption: 'fig. 1: mushrooms, a network that shares what it has'
+sketch: basket
+caption: "fig. 1: a forager's basket, finds ready to swap"
 # TODO: your own words on why this one matters to you.
 marginNote: 'built for the students at my own college'
-screenshot: 'https://raw.githubusercontent.com/JACpot-Student-Marketplace/JACpot-Student-Marketplace/main/attachments/MarketplaceListingScreen.png'
-screenshotAlt: 'The JACpot marketplace screen, listing items students are selling'
+# screenshot: '/screenshots/jacpot.png'   (add a current one to public/screenshots/)
 ---
 
 ## Observations

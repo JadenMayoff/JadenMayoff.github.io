@@ -12,7 +12,9 @@ interface Props {
 }
 const { kind, label = `Ink sketch: ${kind}` } = Astro.props;
 
-type Stroke = { d: string; w?: number };
+/** fill: 'paper' hides the lines behind a shape (things in front of others). */
+type Stroke = { d: string; w?: number; fill?: 'paper' };
+const PAPER = '#ece2cb';
 const f = (n: number) => Math.round(n * 10) / 10;
 
 /** Point on a quadratic curve. */
@@ -175,12 +177,77 @@ function paw(): Stroke[] {
   ];
 }
 
-const sketches = { fern, mushrooms, lake, oak, clouds, pinecone, guitar, paw };
+/** A forager's basket: things found in the woods, ready to swap. */
+function basket(): Stroke[] {
+  const out: Stroke[] = [];
+  // handle (behind everything)
+  out.push({ d: 'M56 118 C54 -4 186 -4 184 118', w: 1.6 }, { d: 'M68 118 C66 12 174 12 172 118', w: 1.1 });
+  // what's inside: a mushroom, a pinecone, berries, a big leaf
+  out.push(
+    { d: 'M64 114 Q64 80 96 80 Q128 80 128 114 Z', w: 1.5, fill: 'paper' },
+    { d: 'M80 96 a3 3 0 1 0 0.1 0 M98 90 a2.4 2.4 0 1 0 0.1 0 M110 100 a2.8 2.8 0 1 0 0.1 0', w: 0.9 },
+    { d: 'M140 70 C134 58 150 52 158 56 C170 50 182 62 176 72 C184 84 178 104 168 112 L146 112 C136 102 132 84 140 70 Z', w: 1.5, fill: 'paper' },
+    { d: 'M144 76 q8 6 16 0 M164 76 q6 5 12 -1 M142 90 q9 7 18 0 M162 92 q7 6 14 -1 M148 104 q8 6 16 0', w: 0.9 },
+    { d: 'M128 100 a7 7 0 1 0 0.1 0', w: 1.2, fill: 'paper' },
+    { d: 'M118 92 a6 6 0 1 0 0.1 0', w: 1.2, fill: 'paper' },
+    { d: 'M134 88 a5.5 5.5 0 1 0 0.1 0', w: 1.2, fill: 'paper' },
+    { d: 'M176 112 C182 80 204 60 226 50 C222 78 204 102 186 114', w: 1.4, fill: 'paper' },
+    { d: 'M182 112 C192 90 206 72 222 56 M196 92 l-8 -2 M204 80 l-8 -1 M200 90 l6 5 M208 78 l6 4', w: 0.9 },
+  );
+  // basket body in front, then its rim
+  out.push({ d: 'M40 120 L200 120 L184 212 C182 220 176 224 168 224 L72 224 C64 224 58 220 56 212 Z', w: 1.6, fill: 'paper' });
+  const left = (y: number) => 40 + ((y - 120) * 16) / 92;
+  const right = (y: number) => 200 - ((y - 120) * 16) / 92;
+  for (const y of [142, 164, 186, 206]) out.push({ d: `M${f(left(y))} ${y} Q120 ${y + 5} ${f(right(y))} ${y}`, w: 1 });
+  for (let i = 1; i < 9; i++) {
+    const xt = 40 + i * 17.8;
+    const xb = 56 + i * 14.2;
+    out.push({ d: `M${f(xt)} 124 L${f(xb)} 222`, w: 0.8 });
+  }
+  // weave ticks between bands, alternating
+  for (let row = 0; row < 4; row++) {
+    const y = 131 + row * 22;
+    for (let i = row % 2; i < 9; i += 2) {
+      const x = 48 + i * 17 - row * 2;
+      out.push({ d: `M${f(x)} ${y} l9 2`, w: 0.7 });
+    }
+  }
+  out.push({ d: 'M36 112 Q120 104 204 112 L204 124 Q120 116 36 124 Z', w: 1.5, fill: 'paper' });
+  out.push({ d: 'M48 118 Q120 111 192 118', w: 0.7 });
+  return out;
+}
+
+/** A trail camera strapped to a tree, and the tracks of whoever walked past. */
+function trailcam(): Stroke[] {
+  const out: Stroke[] = [];
+  // trunk and bark
+  out.push({ d: 'M58 0 C54 60 60 140 50 214 M150 0 C154 70 148 150 160 214', w: 1.6 });
+  out.push({ d: 'M42 214 C48 206 54 204 58 212 M152 212 C158 204 166 204 172 214', w: 1.2 });
+  for (const [x, y0, y1] of [[72, 6, 70], [92, 20, 64], [134, 4, 58], [118, 16, 72], [70, 176, 210], [96, 180, 212], [138, 172, 208], [118, 186, 212]] as const) {
+    out.push({ d: `M${x} ${y0} C${x + 4} ${(y0 + y1) / 2} ${x - 3} ${(y0 + y1) / 2} ${x + 1} ${y1}`, w: 0.8 });
+  }
+  // strap round the trunk
+  out.push({ d: 'M57 100 Q104 92 151 100 M57 112 Q104 104 151 112', w: 1.2 });
+  // camera body, in front
+  out.push({ d: 'M78 84 h52 a7 7 0 0 1 7 7 v62 a7 7 0 0 1 -7 7 h-52 a7 7 0 0 1 -7 -7 v-62 a7 7 0 0 1 7 -7 Z', w: 1.6, fill: 'paper' });
+  out.push({ d: 'M84 94 h40 v14 h-40 Z', w: 1 });
+  out.push({ d: 'M90 101 a2 2 0 1 0 0.1 0 M98 101 a2 2 0 1 0 0.1 0 M106 101 a2 2 0 1 0 0.1 0 M114 101 a2 2 0 1 0 0.1 0', w: 0.8 });
+  out.push({ d: 'M104 118 a14 14 0 1 0 0.1 0', w: 1.4 }, { d: 'M104 125 a7 7 0 1 0 0.1 0', w: 1 }, { d: 'M100 128 l2 -2', w: 0.8 });
+  out.push({ d: 'M88 150 a3 3 0 1 0 0.1 0 M118 148 h10 M118 153 h10', w: 0.9 });
+  // ground and deer tracks walking past
+  out.push({ d: 'M0 222 Q120 214 240 220', w: 1.2 });
+  const hoof = (x: number, y: number) =>
+    `M${x} ${y} q-3 -4 -1 -9 q3 3 3 9 Z M${x + 5} ${y} q3 -4 1 -9 q-3 3 -3 9 Z`;
+  for (const [x, y] of [[176, 232], [196, 226], [214, 234], [232, 228]] as const) out.push({ d: hoof(x, y), w: 0.9 });
+  return out;
+}
+
+const sketches = { fern, mushrooms, lake, oak, clouds, pinecone, guitar, paw, basket, trailcam };
 const strokes = sketches[kind]();
 ---
 
 <svg class="ink-sketch" viewBox="0 0 240 240" role="img" aria-label={label} fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  {strokes.map((s) => <path d={s.d} stroke-width={s.w ?? 1.2} pathLength="1"></path>)}
+  {strokes.map((s) => <path d={s.d} stroke-width={s.w ?? 1.2} fill={s.fill ? PAPER : undefined} pathLength="1"></path>)}
 </svg>
 
 <style>

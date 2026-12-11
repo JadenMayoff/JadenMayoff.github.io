@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /** Ink sketches available for a field entry (see src/components/journal/InkSketch.astro). */
-export const SKETCHES = ['fern', 'mushrooms', 'lake', 'oak', 'clouds', 'pinecone', 'guitar', 'paw'] as const;
+export const SKETCHES = ['fern', 'mushrooms', 'lake', 'oak', 'clouds', 'pinecone', 'guitar', 'paw', 'basket', 'trailcam'] as const;
 
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
