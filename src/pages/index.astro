@@ -23,8 +23,8 @@ const totalEntries = await journalSize();
       <p class="label">FIELD JOURNAL · VOL. 1</p>
       <h1>{site.name}</h1>
       <p class="lede">
-        {site.role[0].toUpperCase() + site.role.slice(1)}. Field notes on what I build, and everything else.
-        Looking for a {site.lookingFor} starting {site.startDate}.
+        {site.role[0].toUpperCase() + site.role.slice(1)} at {site.school}. Field notes on what I build,
+        and everything else. {site.nextUp}
       </p>
       <div class="actions">
         <a class="primary" href="/journal/" data-open-journal>Open the journal →</a>

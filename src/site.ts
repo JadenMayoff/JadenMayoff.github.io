@@ -3,7 +3,8 @@ export const site = {
   name: 'Jaden Mayoff',
   initials: 'J.M.',
   role: 'computer science student',
-  lookingFor: '[stage / internship]',
-  startDate: '[month, year]',
+  school: 'John Abbott College',
+  /** One line on what's next. TODO: add the company name. */
+  nextUp: 'Starting my stage next semester at [company].',
   github: 'https://github.com/JadenMayoff',
 };

@@ -17,7 +17,8 @@ export const about = {
     { label: 'Practices', note: '[testing, Git, agile, accessibility…]' },
     { label: 'Currently learning', note: '[something you are learning right now]' },
   ],
-  looking: '[What you are looking for: a stage / internship, the field, and when you can start.]',
+  /** "Next up" box on the About page. */
+  nextUp: 'Starting my stage next semester at [company]. [What you will be working on there.]',
 };
 
 export interface BeyondItem {
