@@ -174,6 +174,47 @@ pages?.addEventListener(
 window.addEventListener('hashchange', () => go(indexFromHash(location.hash)));
 
 activate(indexFromHash(location.hash));
+
+// ---------------------------------------------------------------------------
+// Fit: on wide screens, if the book (sized by its longest page) would make the
+// window scroll, scale the whole book down just enough to fit, never below
+// 78%. Phones scroll normally.
+// ---------------------------------------------------------------------------
+const bookWrap = document.querySelector<HTMLElement>('.book-wrap');
+function fit() {
+  if (!bookWrap) return;
+  bookWrap.style.zoom = '';
+  if (narrow.matches) return;
+  for (let i = 0; i < 2; i++) {
+    const over = document.documentElement.scrollHeight - window.innerHeight;
+    if (over <= 0) return;
+    const current = Number(bookWrap.style.zoom || 1);
+    const h = bookWrap.getBoundingClientRect().height;
+    const next = Math.max(0.78, current * ((h - over - 2) / h));
+    bookWrap.style.zoom = next.toFixed(3);
+  }
+}
+let fitTimer = 0;
+const scheduleFit = () => {
+  window.clearTimeout(fitTimer);
+  fitTimer = window.setTimeout(fit, 60);
+};
+window.addEventListener('resize', scheduleFit);
+narrow.addEventListener('change', scheduleFit);
+// Re-fit whenever the pages' natural size changes (fonts loading, etc.).
+if (pages && 'ResizeObserver' in window) {
+  let lastW = 0;
+  new ResizeObserver(([e]) => {
+    const w = Math.round(e.contentRect.width);
+    if (w !== lastW) {
+      lastW = w;
+      scheduleFit();
+    }
+  }).observe(pages);
+}
+document.fonts?.ready.then(scheduleFit);
+window.addEventListener('load', scheduleFit, { once: true });
+scheduleFit();
 // A #link would make the browser jump-scroll to that spread; keep the whole
 // book in view instead.
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
