@@ -16,15 +16,21 @@ const projects = defineCollection({
     /** Where it came from: school, personal, hackathon… */
     context: z.string(),
     stack: z.array(z.string()),
-    repo: z.string().url(),
+    /** Public repository. Leave out for private code and set repoNote instead. */
+    repo: z.string().url().optional(),
+    /** Shown instead of the GitHub button when the code isn't public. */
+    repoNote: z.string().optional(),
+    /** e.g. "In progress" or "Finished". */
+    status: z.string().optional(),
     demo: z.string().url().optional(),
     sketch: z.enum(SKETCHES),
     /** Caption under the sketch, e.g. "fig. 2: clouds, for a weather app". */
     caption: z.string(),
     /** Short handwritten note in the margin: why this one matters to you. */
     marginNote: z.string(),
-    /** Path under /public, e.g. "/screenshots/weather.png". */
+    /** Path under /public (e.g. "/screenshots/app.png") or a full image URL. */
     screenshot: z.string().optional(),
+    screenshotAlt: z.string().optional(),
   }),
 });
 

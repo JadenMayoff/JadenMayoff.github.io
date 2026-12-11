@@ -96,8 +96,8 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
               <Handwriting text={`${site.role}, writing things down as I go`} class="margin" />
               {about.intro.map((p) => <p class="body">{p}</p>)}
               <div class="looking">
-                <p class="label">LOOKING FOR</p>
-                <p class="body">{about.looking}</p>
+                <p class="label">NEXT UP</p>
+                <p class="body">{about.nextUp}</p>
               </div>
               <div class="actions">
                 <a class="btn primary" href={site.github}>
@@ -129,6 +129,7 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
                 <div class="page left">
                   <p class="label">
                     FIELD ENTRY {pad(i + 1)} · LOGGED {entry.data.date.toUpperCase()}
+                    {entry.data.status && <> · {entry.data.status.toUpperCase()}</>}
                   </p>
                   <h2 id={`t-${entry.id}`} class="title">
                     {entry.data.title}
@@ -147,10 +148,14 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
                   </div>
                   <p class="context">Context: {entry.data.context}</p>
                   <div class="actions">
-                    <a class="btn primary" href={entry.data.repo}>
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5" /></svg>
-                      View the code on GitHub
-                    </a>
+                    {entry.data.repo ? (
+                      <a class="btn primary" href={entry.data.repo}>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5" /></svg>
+                        View the code on GitHub
+                      </a>
+                    ) : (
+                      <p class="repo-note">{entry.data.repoNote ?? 'Code not public yet'}</p>
+                    )}
                     {entry.data.demo && (
                       <a class="btn" href={entry.data.demo}>
                         Live demo
@@ -161,7 +166,7 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
                 <div class="page right">
                   <Taped
                     src={entry.data.screenshot}
-                    alt={`Screenshot of ${entry.data.title}`}
+                    alt={entry.data.screenshotAlt ?? `Screenshot of ${entry.data.title}`}
                     placeholder="[Project screenshot]"
                     tilt={1.5}
                     wide
@@ -502,6 +507,18 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
   }
   .entry-body :global(li)::before {
     content: '— ';
+  }
+  .repo-note {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 16px;
+    border: 1px dashed #8a7a58;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: #5a4c33;
   }
   .context {
     margin: 0;

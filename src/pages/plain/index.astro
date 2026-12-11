@@ -23,7 +23,7 @@ const projects = await Promise.all(
 
     <header>
       <h1>{site.name}</h1>
-      <p class="lede">{site.role[0].toUpperCase() + site.role.slice(1)}. {about.looking}</p>
+      <p class="lede">{site.role[0].toUpperCase() + site.role.slice(1)} at {site.school}. {about.nextUp}</p>
       <p><a href={site.github}>GitHub profile</a></p>
     </header>
 
@@ -50,13 +50,13 @@ const projects = await Promise.all(
           <article class="project" aria-labelledby={`pp-${entry.id}`}>
             <h3 id={`pp-${entry.id}`}>{entry.data.title}</h3>
             <p class="meta">
-              {entry.data.date} · {entry.data.context} · {entry.data.stack.join(', ')}
+              {entry.data.date}{entry.data.status && ` (${entry.data.status.toLowerCase()})`} · {entry.data.context} · {entry.data.stack.join(', ')}
             </p>
             <div class="project-body">
               <Content />
             </div>
             <p class="links">
-              <a href={entry.data.repo}>Code on GitHub</a>
+              {entry.data.repo ? <a href={entry.data.repo}>Code on GitHub</a> : <span>{entry.data.repoNote ?? 'Code not public yet'}</span>}
               {entry.data.demo && (
                 <>
                   {' · '}
