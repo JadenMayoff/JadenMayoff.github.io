@@ -1,16 +1,16 @@
 ---
 # TODO: fill in once the game has a name and a build.
-title: '[Game name]'
+title: "Oathbreaker"
 order: 3
-date: 'Fall 2026'
-status: 'In progress'
-context: 'Game Programming final project, group of [number]'
-stack: ['[Language]', '[Framework / engine]']
+date: "Fall 2026"
+status: "In progress"
+context: "Game Programming final project, group of 2"
+stack: ["[Language]", "[Framework / engine]"]
 # The repository is private (class organization), so there's no public link yet.
-repoNote: 'Code is private for now (class repository)'
+repoNote: "Code is private for now (class repository)"
 sketch: lake
-caption: 'fig. 3: a mountain lake, a level still being drawn'
-marginNote: '[a margin note in your words]'
+caption: "fig. 3: a mountain lake, a level still being drawn"
+marginNote: "[a margin note in your words]"
 ---
 
 ## Observations

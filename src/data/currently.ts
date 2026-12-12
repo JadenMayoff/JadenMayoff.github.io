@@ -3,6 +3,6 @@
  * whenever they change. The last commit is fetched from GitHub automatically.
  */
 export const currently = {
-  playing: "[the game you're playing right now]",
-  learning: 'acoustic guitar',
+  playing: "The last of us and Rainbow Six Siege",
+  learning: "acoustic guitar",
 };
