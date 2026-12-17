@@ -145,7 +145,7 @@ tabs.forEach((t) =>
 document.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   const el = e.target as HTMLElement;
-  if (el.closest('input, textarea, select, [contenteditable]')) return;
+  if (el.closest('input, textarea, select, [contenteditable], dialog[open]')) return;
   if (e.key === 'ArrowRight') go(current + 1);
   if (e.key === 'ArrowLeft') go(current - 1);
 });

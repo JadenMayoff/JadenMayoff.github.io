@@ -1,8 +1,10 @@
 ---
 /**
- * A taped polaroid that holds several slides: a demo video, or a row of
- * screenshots (phone screens sit side by side). Arrow buttons switch slides;
- * screenshots open full size in a new tab. Without JS every slide shows.
+ * A taped polaroid that holds several slides: a demo video, or screenshots
+ * (phone screens sit side by side, a single wide one fills the frame).
+ * Arrow buttons switch slides. Clicking a screenshot opens a viewer with
+ * every screenshot from this frame. Without JS every slide shows and the
+ * screenshots link to the full-size files.
  */
 import Handwriting from '../Handwriting.astro';
 
@@ -14,24 +16,29 @@ interface Props {
   slides: Slide[];
   title: string;
   tilt?: number;
+  /** Small sticker on the corner of the photo, like a project logo. */
+  logo?: { src: string; alt: string };
 }
-const { slides, title, tilt = 1.5 } = Astro.props;
+const { slides, title, tilt = 1.2, logo } = Astro.props;
 const many = slides.length > 1;
+// Every screenshot in order, so the viewer can page through all of them.
+const all = slides.flatMap((s) => ('images' in s ? s.images : []));
+let n = 0;
 ---
 
-<figure class="media" style={`--tilt:${tilt}deg`} data-media aria-roledescription="carousel" aria-label={`${title}: video and screenshots`}>
+<figure class="media" style={`--tilt:${tilt}deg`} data-media aria-label={`${title}: video and screenshots`}>
   <div class="frame">
     {
       slides.map((s, i) => (
-        <div class:list={['slide', { 'is-active': i === 0 }]} data-slide data-caption={s.caption ?? ''} aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
+        <div class:list={['slide', { 'is-active': i === 0 }]} data-slide data-caption={s.caption ?? ''} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
           {'video' in s ? (
-            <video controls playsinline preload="metadata" src={`${s.video}#t=1.5`} aria-label={s.alt}>
+            <video controls playsinline preload="metadata" src={`${s.video}#t=1`} aria-label={s.alt}>
               <a href={s.video}>{s.alt}</a>
             </video>
           ) : (
-            <div class="shots">
+            <div class:list={['shots', { single: s.images.length === 1 }]}>
               {s.images.map((img) => (
-                <a href={img.src} target="_blank" rel="noopener" aria-label={`${img.alt} (opens full size in a new tab)`}>
+                <a href={img.src} class="shot" data-shot={n++} aria-label={`${img.alt}. Open the image viewer`}>
                   <img src={img.src} alt={img.alt} loading="lazy" decoding="async" />
                 </a>
               ))}
@@ -57,8 +64,43 @@ const many = slides.length > 1;
     <Handwriting text={slides[0]?.caption ?? ''} class="cap" />
     {many && <span class="count" data-media-count aria-live="polite">1 / {slides.length}</span>}
   </figcaption>
+  {logo && <img class="logo" src={logo.src} alt={logo.alt} width="96" height="96" />}
   <span class="tape t1" aria-hidden="true"></span>
   <span class="tape t2" aria-hidden="true"></span>
+
+  {
+    all.length > 0 && (
+      <dialog class="viewer" data-viewer aria-label={`${title} screenshots`}>
+        <div class="v-top">
+          <p class="v-count" data-v-count aria-live="polite" />
+          <button type="button" class="v-btn v-close" data-v-close aria-label="Close the viewer">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+          </button>
+        </div>
+        <div class="v-stage">
+          <button type="button" class="v-btn v-prev" data-v-prev aria-label="Previous screenshot">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <figure class="v-figure">
+            <img data-v-img alt="" />
+            <figcaption data-v-cap />
+          </figure>
+          <button type="button" class="v-btn v-next" data-v-next aria-label="Next screenshot">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </div>
+        <ul class="v-thumbs">
+          {all.map((img, k) => (
+            <li>
+              <button type="button" data-v-thumb={k} aria-label={`Screenshot ${k + 1}: ${img.alt}`}>
+                <img src={img.src} alt="" loading="lazy" decoding="async" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </dialog>
+    )
+  }
 </figure>
 
 <script>
@@ -83,6 +125,48 @@ const many = slides.length > 1;
       e.stopPropagation();
       show(i + (e.key === 'ArrowRight' ? 1 : -1));
     });
+
+    // Image viewer. It moves to <body> so the book's zoom and tilt don't touch it.
+    const dlg = fig.querySelector<HTMLDialogElement>('[data-viewer]');
+    if (!dlg) continue;
+    document.body.append(dlg);
+    const shots = Array.from(fig.querySelectorAll<HTMLAnchorElement>('[data-shot]'));
+    const vImg = dlg.querySelector<HTMLImageElement>('[data-v-img]')!;
+    const vCap = dlg.querySelector<HTMLElement>('[data-v-cap]')!;
+    const vCount = dlg.querySelector<HTMLElement>('[data-v-count]')!;
+    const thumbs = Array.from(dlg.querySelectorAll<HTMLButtonElement>('[data-v-thumb]'));
+    let v = 0;
+    const view = (n: number) => {
+      v = (n + shots.length) % shots.length;
+      const img = shots[v].querySelector('img')!;
+      vImg.src = shots[v].href;
+      vImg.alt = img.alt;
+      vCap.textContent = img.alt;
+      vCount.textContent = `${v + 1} / ${shots.length}`;
+      thumbs.forEach((t, k) => t.setAttribute('aria-current', String(k === v)));
+      thumbs[v]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+    shots.forEach((a, k) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        view(k);
+        dlg.showModal();
+      }),
+    );
+    thumbs.forEach((t, k) => t.addEventListener('click', () => view(k)));
+    dlg.querySelector('[data-v-prev]')!.addEventListener('click', () => view(v - 1));
+    dlg.querySelector('[data-v-next]')!.addEventListener('click', () => view(v + 1));
+    dlg.querySelector('[data-v-close]')!.addEventListener('click', () => dlg.close());
+    // A click on the dark area around the picture closes it.
+    dlg.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t === dlg || t.classList.contains('v-stage') || t.classList.contains('v-figure')) dlg.close();
+    });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.stopPropagation();
+      view(v + (e.key === 'ArrowRight' ? 1 : -1));
+    });
   }
 </script>
 
@@ -90,9 +174,9 @@ const many = slides.length > 1;
   .media {
     position: relative;
     width: 100%;
-    max-width: 440px;
-    margin: 8px 0 0;
-    padding: 12px 12px 6px;
+    max-width: 500px;
+    margin: 0;
+    padding: 12px 12px 4px;
     background: #fbf7ec;
     box-shadow: 0 6px 16px rgba(60, 45, 20, 0.25);
     transform: rotate(var(--tilt));
@@ -135,10 +219,10 @@ const many = slides.length > 1;
     gap: 6%;
     padding: 4% 0;
   }
-  .shots a {
+  .shot {
     height: 100%;
     display: block;
-    cursor: var(--cursor-pointer);
+    cursor: zoom-in;
   }
   .shots img {
     display: block;
@@ -149,8 +233,26 @@ const many = slides.length > 1;
     filter: sepia(0.12) saturate(0.9);
     transition: transform 0.2s;
   }
-  .shots a:hover img {
+  .shot:hover img,
+  .shot:focus-visible img {
     transform: translateY(-2px) scale(1.03);
+  }
+  /* One wide screenshot fills the whole frame. */
+  .shots.single {
+    padding: 0;
+    background: #1b1a17;
+  }
+  .shots.single .shot {
+    width: 100%;
+  }
+  .shots.single img {
+    width: 100%;
+    object-fit: contain;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .shots.single .shot:hover img {
+    transform: none;
   }
   .nav {
     position: absolute;
@@ -194,6 +296,18 @@ const many = slides.length > 1;
     font-size: 12px;
     color: #6b5b3e;
   }
+  /* The logo, stuck on like a sticker over the bottom corner. */
+  .logo {
+    position: absolute;
+    right: -24px;
+    bottom: -30px;
+    width: 80px;
+    height: 80px;
+    border-radius: 18px;
+    border: 4px solid #fbf7ec;
+    box-shadow: 0 3px 8px rgba(43, 42, 38, 0.35);
+    transform: rotate(8deg);
+  }
   .tape {
     position: absolute;
     width: 104px;
@@ -211,5 +325,139 @@ const many = slides.length > 1;
     top: -11px;
     right: -24px;
     transform: rotate(24deg);
+  }
+
+  /* Image viewer ------------------------------------------------------- */
+  .viewer {
+    width: min(1180px, 100vw - 24px);
+    max-width: none;
+    height: min(860px, 100dvh - 24px);
+    max-height: none;
+    padding: 14px 18px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: #1d1c19;
+    color: #efe6d2;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  }
+  .viewer[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .viewer::backdrop {
+    background: rgba(10, 14, 11, 0.82);
+  }
+  .v-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .v-count {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    color: #c9bc9c;
+  }
+  .v-stage {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+  }
+  .v-figure {
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .v-figure img {
+    min-height: 0;
+    max-width: 100%;
+    max-height: calc(100% - 34px);
+    object-fit: contain;
+    border-radius: 6px;
+  }
+  .v-figure figcaption {
+    font-size: 16px;
+    color: #e2d7bd;
+    text-align: center;
+  }
+  .v-btn {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(239, 230, 210, 0.25);
+    border-radius: 50%;
+    background: rgba(239, 230, 210, 0.08);
+    color: #efe6d2;
+    cursor: var(--cursor-pointer);
+    transition: background 0.2s;
+  }
+  .v-btn:hover {
+    background: #a4532e;
+  }
+  .v-btn:focus-visible,
+  .v-thumbs button:focus-visible {
+    outline: 2px solid #e8b36a;
+    outline-offset: 2px;
+  }
+  .v-thumbs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 4px 2px;
+    list-style: none;
+    overflow-x: auto;
+  }
+  .v-thumbs button {
+    display: block;
+    height: 64px;
+    min-width: 44px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    background: none;
+    opacity: 0.55;
+    cursor: var(--cursor-pointer);
+    transition: opacity 0.2s;
+  }
+  .v-thumbs button:hover,
+  .v-thumbs button[aria-current='true'] {
+    opacity: 1;
+  }
+  .v-thumbs button[aria-current='true'] {
+    border-color: #e8b36a;
+  }
+  .v-thumbs img {
+    display: block;
+    height: 100%;
+    width: auto;
+    border-radius: 3px;
+  }
+  @media (max-width: 600px) {
+    .viewer {
+      padding: 10px;
+    }
+    .v-stage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .v-prev,
+    .v-next {
+      display: none;
+    }
+    .v-thumbs {
+      justify-content: flex-start;
+    }
   }
 </style>

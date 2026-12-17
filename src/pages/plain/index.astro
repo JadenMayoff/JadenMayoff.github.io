@@ -60,7 +60,7 @@ const projects = await Promise.all(
               {entry.data.demo && (
                 <>
                   {' · '}
-                  <a href={entry.data.demo}>Live demo</a>
+                  <a href={entry.data.demo}>{entry.data.demoLabel ?? 'Live demo'}</a>
                 </>
               )}
               {entry.data.media?.map((m) =>

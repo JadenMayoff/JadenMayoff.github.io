@@ -159,14 +159,14 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
                     )}
                     {entry.data.demo && (
                       <a class="btn" href={entry.data.demo}>
-                        Live demo
+                        {entry.data.demoLabel ?? 'Live demo'}
                       </a>
                     )}
                   </div>
                 </div>
-                <div class="page right">
+                <div class="page right entry-right">
                   {entry.data.media?.length ? (
-                    <MediaFrame slides={entry.data.media} title={entry.data.title} />
+                    <MediaFrame slides={entry.data.media} title={entry.data.title} logo={entry.data.logo} />
                   ) : (
                     <Taped
                       src={entry.data.screenshot}
@@ -608,6 +608,15 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
     font-size: 21px;
     color: var(--moss);
     transform: rotate(-2deg);
+  }
+  /* Project pages: centre the photo and sketch in the page, not at the top. */
+  .page.entry-right {
+    justify-content: center;
+    gap: 40px;
+  }
+  .entry-right .sketch {
+    max-width: 470px;
+    justify-content: center;
   }
   .sketch {
     width: 100%;

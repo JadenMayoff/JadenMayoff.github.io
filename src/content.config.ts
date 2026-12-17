@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /** Ink sketches available for a field entry (see src/components/journal/InkSketch.astro). */
-export const SKETCHES = ['fern', 'mushrooms', 'lake', 'oak', 'clouds', 'pinecone', 'guitar', 'paw', 'basket', 'trailcam'] as const;
+export const SKETCHES = ['fern', 'mushrooms', 'lake', 'oak', 'clouds', 'pinecone', 'guitar', 'paw', 'basket', 'trailcam', 'stall', 'register', 'oath'] as const;
 
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
@@ -23,6 +23,10 @@ const projects = defineCollection({
     /** e.g. "In progress" or "Finished". */
     status: z.string().optional(),
     demo: z.string().url().optional(),
+    /** Text on the demo button. Defaults to "Live demo". */
+    demoLabel: z.string().optional(),
+    /** Project logo, shown as a sticker on the media frame. Path under /public. */
+    logo: z.object({ src: z.string(), alt: z.string() }).optional(),
     sketch: z.enum(SKETCHES),
     /** Caption under the sketch, e.g. "fig. 2: clouds, for a weather app". */
     caption: z.string(),

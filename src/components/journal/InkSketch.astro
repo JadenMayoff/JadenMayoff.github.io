@@ -242,7 +242,108 @@ function trailcam(): Stroke[] {
   return out;
 }
 
-const sketches = { fern, mushrooms, lake, oak, clouds, pinecone, guitar, paw, basket, trailcam };
+/** JACpot: a market stall lettered JAC, textbooks on the counter. */
+/** heyloggy: a trailhead register box that logs whoever walks past. */
+/** Oathbreaker: a sword in the earth, a cracked shield, ivy taking it back. */
+function stall(): Stroke[] {
+  const o: Stroke[] = [];
+  // roof and awning
+  o.push({ d: 'M22 44 L120 18 L218 44', w: 1.6 });
+  o.push({ d: 'M120 18 v-8 M116 10 h8', w: 1.1 });
+  let sc = 'M28 44 H212 V62';
+  for (let i = 6; i > 0; i--) { const x = 28 + i * (184 / 6); sc += ` Q${f(x - 184 / 12)} 80 ${f(x - 184 / 6)} 62`; }
+  o.push({ d: sc + ' Z', w: 1.5, fill: 'paper' });
+  for (let i = 1; i < 6; i++) { const x = f(28 + i * (184 / 6)); o.push({ d: `M${x} 44 V62`, w: 1 }); }
+  for (let i = 0; i < 6; i += 2) { const x0 = 28 + i * (184 / 6); for (let k = 6; k < 30; k += 6) o.push({ d: `M${f(x0 + k)} 45 l-5 15`, w: 0.7 }); }
+  // posts
+  o.push({ d: 'M40 70 V226 M48 74 V226 M192 74 V226 M200 70 V226', w: 1.3 });
+  // price tag hanging from the awning
+  o.push({ d: 'M166 72 L172 92', w: 0.8 });
+  o.push({ d: 'M164 92 l10 -3 l10 6 l-4 14 l-14 4 Z', w: 1.1, fill: 'paper' });
+  o.push({ d: 'M170 96 a1.8 1.8 0 1 0 0.1 0 M171 104 l8 -2', w: 0.8 });
+  // counter
+  o.push({ d: 'M30 150 H210 V162 H30 Z', w: 1.5, fill: 'paper' });
+  o.push({ d: 'M36 162 V226 H204 V162', w: 1.4 });
+  for (const y of [178, 194, 210]) o.push({ d: `M36 ${y} H84 M150 ${y} H204`, w: 0.7 });
+  // sign lettered JAC
+  o.push({ d: 'M84 176 H150 V214 H84 Z', w: 1.3, fill: 'paper' });
+  o.push({ d: 'M84 176 l-6 -6 M150 176 l6 -6', w: 0.8 });
+  o.push({ d: 'M101 185 V200 Q101 206 95 206 Q91 206 90 202', w: 1.5 });
+  o.push({ d: 'M108 206 L115 185 L122 206 M111 199 H119', w: 1.5 });
+  o.push({ d: 'M141 188 Q138 184 134 185 Q127 187 127 196 Q127 205 134 206 Q139 206 141 202', w: 1.5 });
+  // stack of textbooks
+  o.push({ d: 'M54 150 V140 H104 V150 M58 140 V131 H100 V140 M52 131 V122 H96 V131', w: 1.3, fill: 'paper' });
+  o.push({ d: 'M62 145 H96 M64 135.5 H92 M58 126.5 H90', w: 0.6 });
+  // jar of pencils
+  o.push({ d: 'M126 150 V128 H146 V150', w: 1.3 });
+  o.push({ d: 'M130 128 L126 104 l2 -5 l3 4 L134 128 M138 128 V100 l2 -5 l2 5 V128 M142 128 L150 106 l3 -3 l0 5 L145 128', w: 1 });
+  // a mug
+  o.push({ d: 'M162 150 V132 H182 V150 Z M182 136 q8 0 8 6 q0 6 -8 6', w: 1.3 });
+  o.push({ d: 'M168 128 q-3 -5 0 -10 M175 128 q-3 -5 0 -10', w: 0.7 });
+  // ground
+  o.push({ d: 'M0 228 Q120 222 240 228', w: 1.2 });
+  return o;
+}
+function register(): Stroke[] {
+  const o: Stroke[] = [];
+  // post
+  o.push({ d: 'M112 132 V230 M128 132 V230', w: 1.5 });
+  o.push({ d: 'M117 150 q2 20 0 40 M123 170 q-2 20 0 44', w: 0.6 });
+  // signpost arrow pointing onward
+  o.push({ d: 'M128 176 H186 L198 186 L186 196 H128 Z', w: 1.4, fill: 'paper' });
+  o.push({ d: 'M140 186 H180 M172 181 l8 5 l-8 5', w: 1 });
+  // register box with a roof
+  o.push({ d: 'M70 74 H170 V136 H70 Z', w: 1.6, fill: 'paper' });
+  o.push({ d: 'M60 76 L120 42 L180 76 Z', w: 1.6, fill: 'paper' });
+  o.push({ d: 'M72 74 L120 48 L168 74', w: 0.6 });
+  // LOG plaque
+  o.push({ d: 'M92 84 H148 V104 H92 Z', w: 1 });
+  o.push({ d: 'M101 88 V99 H107', w: 1.3 });
+  o.push({ d: 'M119 88 a5.5 5.5 0 1 0 0.1 0', w: 1.3 });
+  o.push({ d: 'M141 90 Q139 87 135 88 Q130 89 130 94 Q130 99 135 99.5 Q139 100 140 96 H136', w: 1.3 });
+  // ledge with the open logbook
+  o.push({ d: 'M64 136 H176 V142 H64 Z', w: 1.3, fill: 'paper' });
+  o.push({ d: 'M80 134 Q99 124 120 130 Q141 124 160 134 L160 138 Q141 130 120 136 Q99 130 80 138 Z', w: 1.2, fill: 'paper' });
+  o.push({ d: 'M120 130 V136', w: 0.8 });
+  for (let i = 0; i < 3; i++) o.push({ d: `M${88 + i * 2} ${f(132.5 - i * 2.4)} Q100 ${f(128 - i * 2.4)} ${114} ${f(130.5 - i * 2.4)} M${126} ${f(130.5 - i * 2.4)} Q140 ${f(128 - i * 2.4)} ${152 - i * 2} ${f(132.5 - i * 2.4)}`, w: 0.6 });
+  // pencil on a string
+  o.push({ d: 'M170 112 Q182 130 178 152', w: 0.7 });
+  o.push({ d: 'M175 152 l6 -1 l2 22 l-3 6 l-3 -5 Z', w: 1 });
+  // bootprints walking past
+  const boot = (x: number, y: number) => ({ d: `M${x} ${y} q5 -1 6 6 q0 5 -2 8 q-3 2 -6 0 q-2 -5 -1 -9 q0 -4 3 -5 Z M${x - 1} ${y + 17} q4 -1 5 2 q0 4 -2 5 q-3 1 -4 -1 q-1 -4 1 -6 Z`, w: 0.9 });
+  for (const [x, y] of [[34, 196], [54, 206], [194, 204], [214, 194]]) o.push(boot(x, y));
+  // ground
+  o.push({ d: 'M0 226 Q120 218 240 226', w: 1.2 });
+  o.push({ d: 'M100 226 l3 -9 l2 9 M134 226 l2 -8 l3 8 l2 -6 l1 6', w: 0.8 });
+  return o;
+}
+function oath(): Stroke[] {
+  const o: Stroke[] = [];
+  // sword, driven into the earth
+  o.push({ d: 'M100 36 a8 8 0 1 0 0.1 0', w: 1.4 });
+  o.push({ d: 'M96 52 H104 V82 H96 Z', w: 1.3 });
+  for (const y of [57, 63, 69, 75]) o.push({ d: `M96 ${y} l8 4`, w: 0.7 });
+  o.push({ d: 'M70 82 Q72 90 80 88 H120 Q128 90 130 82 Q134 92 124 96 H76 Q66 92 70 82 Z', w: 1.4, fill: 'paper' });
+  o.push({ d: 'M93 96 V206 M107 96 V206', w: 1.4 });
+  o.push({ d: 'M100 102 V200', w: 0.7 });
+  // shield leaning against it, cracked
+  o.push({ d: 'M110 132 Q142 120 176 130 L174 168 Q168 200 140 216 Q114 200 110 166 Z', w: 1.6, fill: 'paper' });
+  o.push({ d: 'M116 137 Q142 127 170 135 L168 166 Q162 194 140 208 Q119 194 116 166 Z', w: 0.8 });
+  o.push({ d: 'M118 160 Q142 150 170 160 M120 174 Q142 164 168 174', w: 0.9 });
+  o.push({ d: 'M146 125 l-4 14 l7 9 l-6 12 l5 10 l-4 9', w: 1.2 });
+  o.push({ d: 'M142 139 l-7 4 M149 148 l7 1', w: 0.7 });
+  // ivy climbing the blade
+  o.push({ d: 'M84 220 Q90 200 104 192 Q114 184 100 172 Q88 160 104 148 Q116 138 102 124 Q94 116 104 108', w: 0.9 });
+  const leaf = (x: number, y: number, s: number) => `M${x} ${y} q${-7 * s} -2 ${-7 * s} -8 q${3 * s} -2 ${5 * s} 1 q${3 * s} -3 ${6 * s} 0 q${1 * s} 6 ${-4 * s} 7 Z`;
+  for (const [x, y, s] of [[96, 196, -1], [108, 186, 1], [92, 166, -1], [110, 152, 1], [96, 136, -1], [106, 118, 1], [100, 110, -1]]) o.push({ d: leaf(x, y, s), w: 0.8, fill: 'paper' });
+  // ground, mound and grass
+  o.push({ d: 'M0 224 Q60 216 84 214 Q100 206 118 214 Q170 216 240 222', w: 1.3 });
+  o.push({ d: 'M60 220 l3 -10 l2 10 l3 -7 l1 7 M196 222 l2 -9 l3 9 l3 -6 l1 6 M30 222 l2 -6 l2 6', w: 0.8 });
+  o.push({ d: 'M206 226 q6 -6 14 -1 q-4 4 -14 1 Z', w: 0.9 });
+  return o;
+}
+
+const sketches = { fern, mushrooms, lake, oak, clouds, pinecone, guitar, paw, basket, trailcam, stall, register, oath };
 const strokes = sketches[kind]();
 ---
 
