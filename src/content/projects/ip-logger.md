@@ -1,5 +1,5 @@
 ---
-title: "IP Logger: what a server can see"
+title: "heyloggy: what a server can see"
 order: 2
 date: "November 2026"
 status: "Finished"
@@ -14,7 +14,7 @@ marginNote: "finished, deployed and demoed to the class"
 
 ## Observations
 
-A link redirector that shows what any web server learns about its visitors. Each link shows a
+An IP logger and link redirector that shows what any web server learns about its visitors. Each link shows a
 notice of what gets recorded, logs the visit, then forwards you on; a private dashboard groups
 visits by device on a map. Built for class, with consent, and taken down after grading.
 

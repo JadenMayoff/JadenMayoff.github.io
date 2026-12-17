@@ -10,6 +10,7 @@ import Base from '../../layouts/Base.astro';
 import Handwriting from '../../components/Handwriting.astro';
 import InkSketch from '../../components/journal/InkSketch.astro';
 import Taped from '../../components/journal/Taped.astro';
+import MediaFrame from '../../components/journal/MediaFrame.astro';
 import SoundToggle from '../../components/SoundToggle.astro';
 import { site } from '../../site';
 import { about, beyond } from '../../data/journal';
@@ -164,13 +165,17 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
                   </div>
                 </div>
                 <div class="page right">
-                  <Taped
-                    src={entry.data.screenshot}
-                    alt={entry.data.screenshotAlt ?? `Screenshot of ${entry.data.title}`}
-                    placeholder="[Project screenshot]"
-                    tilt={1.5}
-                    wide
-                  />
+                  {entry.data.media?.length ? (
+                    <MediaFrame slides={entry.data.media} title={entry.data.title} />
+                  ) : (
+                    <Taped
+                      src={entry.data.screenshot}
+                      alt={entry.data.screenshotAlt ?? `Screenshot of ${entry.data.title}`}
+                      placeholder="[Project screenshot]"
+                      tilt={1.5}
+                      wide
+                    />
+                  )}
                   <figure class="sketch">
                     <InkSketch kind={entry.data.sketch} label={`Ink sketch for ${entry.data.title}`} />
                     <figcaption>

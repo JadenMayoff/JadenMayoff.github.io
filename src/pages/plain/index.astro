@@ -63,7 +63,28 @@ const projects = await Promise.all(
                   <a href={entry.data.demo}>Live demo</a>
                 </>
               )}
+              {entry.data.media?.map((m) =>
+                'video' in m ? (
+                  <>
+                    {' · '}
+                    <a href={m.video}>Demo video</a>
+                  </>
+                ) : null,
+              )}
             </p>
+            {entry.data.media?.some((m) => 'images' in m) && (
+              <div class="thumbs">
+                {entry.data.media.flatMap((m) =>
+                  'images' in m
+                    ? m.images.map((img) => (
+                        <a href={img.src}>
+                          <img src={img.src} alt={img.alt} loading="lazy" />
+                        </a>
+                      ))
+                    : [],
+                )}
+              </div>
+            )}
           </article>
         ))
       }
@@ -171,6 +192,18 @@ const projects = await Promise.all(
   .beyond {
     margin: 0;
     padding-left: 1.2em;
+  }
+  .thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .thumbs img {
+    display: block;
+    height: 150px;
+    width: auto;
+    border-radius: 6px;
   }
   .links a {
     display: inline-block;

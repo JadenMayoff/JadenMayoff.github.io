@@ -31,6 +31,19 @@ const projects = defineCollection({
     /** Path under /public (e.g. "/screenshots/app.png") or a full image URL. */
     screenshot: z.string().optional(),
     screenshotAlt: z.string().optional(),
+    /** Slides for the taped media frame (used instead of screenshot):
+     *  a demo video, or a row of screenshots. Paths under /public. */
+    media: z
+      .array(
+        z.union([
+          z.object({ video: z.string(), alt: z.string(), caption: z.string().optional() }),
+          z.object({
+            images: z.array(z.object({ src: z.string(), alt: z.string() })).min(1),
+            caption: z.string().optional(),
+          }),
+        ]),
+      )
+      .optional(),
   }),
 });
 

@@ -178,7 +178,7 @@ activate(indexFromHash(location.hash));
 // ---------------------------------------------------------------------------
 // Fit: on wide screens, if the book (sized by its longest page) would make the
 // window scroll, scale the whole book down just enough to fit, never below
-// 78%. Phones scroll normally.
+// 72%. Phones scroll normally.
 // ---------------------------------------------------------------------------
 const bookWrap = document.querySelector<HTMLElement>('.book-wrap');
 function fit() {
@@ -190,7 +190,7 @@ function fit() {
     if (over <= 0) return;
     const current = Number(bookWrap.style.zoom || 1);
     const h = bookWrap.getBoundingClientRect().height;
-    const next = Math.max(0.78, current * ((h - over - 2) / h));
+    const next = Math.max(0.72, current * ((h - over - 2) / h));
     bookWrap.style.zoom = next.toFixed(3);
   }
 }
