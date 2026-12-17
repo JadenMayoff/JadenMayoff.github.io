@@ -6,8 +6,15 @@ status: "Finished"
 context: "Security class final project, pair programmed with Luca Maiolo"
 stack: ["Python", "Flask", "Supabase", "Vercel", "Leaflet"]
 repo: "https://github.com/LucaMaiolo/very-very-very-safe-100-percent"
-sketch: trailcam
-caption: "fig. 2: a trail camera, it logs whoever walks past"
+sketch: register
+caption: "fig. 2: a trail register, every visitor signs in"
+media:
+  - images:
+      - { src: '/media/heyloggy/dashboard.webp', alt: 'The admin dashboard: visits grouped by device, a map of where they came from, and a table of each visit (IP addresses blurred)' }
+    caption: 'the admin dashboard'
+  - images:
+      - { src: '/media/heyloggy/notice.webp', alt: 'The notice page a visitor sees before being redirected, listing what gets recorded (IP address blurred)' }
+    caption: 'what a visitor sees first'
 # TODO: your own words on why this one matters to you.
 marginNote: "finished, deployed and demoed to the class"
 ---

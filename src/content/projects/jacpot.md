@@ -6,8 +6,9 @@ status: "In progress"
 context: "Team project, John Abbott College (with Christopher Cardoza and Luca Maiolo)"
 stack: ["Kotlin", "Compose Multiplatform", "Ktor", "PostgreSQL", "Docker"]
 repo: "https://github.com/JACpot-Student-Marketplace/JACpot-Student-Marketplace"
-sketch: basket
-caption: "fig. 1: a forager's basket, finds ready to swap"
+sketch: stall
+caption: "fig. 1: a market stall for students, textbooks on the counter"
+logo: { src: '/media/jacpot/logo.webp', alt: 'The JACpot logo' }
 # TODO: your own words on why this one matters to you.
 marginNote: "built for the students at my own college"
 demo: 'https://jacpot.canner.app'
