@@ -47,5 +47,17 @@ const {
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
+    <script>
+      // Links that leave the site open in a new tab, so the journal stays open.
+      for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href^="http"]')) {
+        if (a.origin === location.origin) continue;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        const note = document.createElement('span');
+        note.className = 'visually-hidden';
+        note.textContent = ' (opens in a new tab)';
+        a.append(note);
+      }
+    </script>
   </body>
 </html>
