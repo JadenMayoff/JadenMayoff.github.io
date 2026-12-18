@@ -4,7 +4,7 @@ export const site = {
   initials: "J.M.",
   role: "3rd year computer science student",
   school: "John Abbott College",
-  /** One line on what's next. TODO: add the company name. */
+  /** One line on what's next. */
   nextUp: "Starting my stage next semester at Syvra in Montreal!",
   github: "https://github.com/JadenMayoff",
 };

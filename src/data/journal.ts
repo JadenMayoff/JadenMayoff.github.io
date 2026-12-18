@@ -19,7 +19,7 @@ export const about = {
     { label: 'Currently learning', note: '[something you are learning right now]' },
   ],
   /** "Next up" box on the About page. */
-  nextUp: 'Starting my stage next semester at [company]. [What you will be working on there.]',
+  nextUp: 'Starting my stage next semester at Syvra in Montreal. [What you will be working on there.]',
 };
 
 export interface BeyondItem {
