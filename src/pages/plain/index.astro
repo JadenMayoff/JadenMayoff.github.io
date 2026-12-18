@@ -69,6 +69,11 @@ const projects = await Promise.all(
                     {' · '}
                     <a href={m.video}>Demo video</a>
                   </>
+                ) : 'youtube' in m ? (
+                  <>
+                    {' · '}
+                    <a href={`https://youtu.be/${m.youtube}`}>Video on YouTube</a>
+                  </>
                 ) : null,
               )}
             </p>

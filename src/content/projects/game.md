@@ -12,9 +12,9 @@ sketch: oath
 caption: "fig. 3: a sword in the earth, an oath left behind"
 marginNote: "block just as the blow lands"
 media:
-  - video: '/media/oathbreaker/highlights.mp4'
-    alt: 'Highlights from a full playthrough of Oathbreaker, from the title screen to the golem fight and victory'
-    caption: 'highlights'
+  - youtube: 'GvjCAgGNqxk'
+    alt: 'Oathbreaker playthrough on YouTube'
+    caption: 'the playthrough'
   - images:
       - { src: '/media/oathbreaker/title.webp', alt: 'The Oathbreaker title screen, two knights on either side of the menu' }
     caption: 'the title screen'

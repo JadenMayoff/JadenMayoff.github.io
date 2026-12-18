@@ -10,6 +10,7 @@ import Handwriting from '../Handwriting.astro';
 
 export type Slide =
   | { video: string; alt: string; caption?: string }
+  | { youtube: string; alt: string; caption?: string }
   | { images: { src: string; alt: string }[]; caption?: string };
 
 interface Props {
@@ -31,7 +32,14 @@ let n = 0;
     {
       slides.map((s, i) => (
         <div class:list={['slide', { 'is-active': i === 0 }]} data-slide data-caption={s.caption ?? ''} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
-          {'video' in s ? (
+          {'youtube' in s ? (
+            <a class="yt" href={`https://youtu.be/${s.youtube}`} data-yt={s.youtube} data-yt-title={s.alt} aria-label={`Play video: ${s.alt}`}>
+              <img src={`https://i.ytimg.com/vi/${s.youtube}/maxresdefault.jpg`} alt="" loading="lazy" decoding="async" />
+              <span class="yt-play" aria-hidden="true">
+                <svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6c5.3 1.4 26.5 1.4 26.5 1.4s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3Z" fill="#a4532e" /><path d="M45 24 27 14v20z" fill="#fbf7ec" /></svg>
+              </span>
+            </a>
+          ) : 'video' in s ? (
             <video controls playsinline preload="metadata" src={`${s.video}#t=1`} aria-label={s.alt}>
               <a href={s.video}>{s.alt}</a>
             </video>
@@ -109,8 +117,29 @@ let n = 0;
     const count = fig.querySelector<HTMLElement>('[data-media-count]');
     const cap = fig.querySelector<HTMLElement>('figcaption .cap');
     let i = 0;
+    // YouTube: the thumbnail is a link; a click swaps in the player (youtube-nocookie).
+    const ytLinks = new Map<HTMLIFrameElement, HTMLAnchorElement>();
+    for (const a of fig.querySelectorAll<HTMLAnchorElement>('[data-yt]')) {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        const f = document.createElement('iframe');
+        f.className = 'yt-frame';
+        f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1&rel=0`;
+        f.title = a.dataset.ytTitle ?? 'Video';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        ytLinks.set(f, a);
+        a.replaceWith(f);
+        f.focus();
+      });
+    }
     const show = (n: number) => {
       fig.querySelector('video')?.pause();
+      // Leaving a playing YouTube slide stops it by putting the thumbnail back.
+      for (const [f, a] of ytLinks) {
+        f.replaceWith(a);
+        ytLinks.delete(f);
+      }
       i = (n + slides.length) % slides.length;
       slides.forEach((s, k) => s.classList.toggle('is-active', k === i));
       if (count) count.textContent = `${i + 1} / ${slides.length}`;
@@ -210,6 +239,41 @@ let n = 0;
     height: 100%;
     background: #1b1a17;
     object-fit: contain;
+  }
+  .yt {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #1b1a17;
+    cursor: var(--cursor-pointer);
+  }
+  .yt img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .yt-play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transition: transform 0.2s;
+  }
+  .yt:hover .yt-play,
+  .yt:focus-visible .yt-play {
+    transform: scale(1.1);
+  }
+  .yt:focus-visible {
+    outline: 3px solid #e8b36a;
+    outline-offset: -3px;
+  }
+  .frame :global(.yt-frame) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
   }
   .shots {
     height: 100%;

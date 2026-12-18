@@ -41,6 +41,7 @@ const projects = defineCollection({
       .array(
         z.union([
           z.object({ video: z.string(), alt: z.string(), caption: z.string().optional() }),
+          z.object({ youtube: z.string(), alt: z.string(), caption: z.string().optional() }),
           z.object({
             images: z.array(z.object({ src: z.string(), alt: z.string() })).min(1),
             caption: z.string().optional(),
