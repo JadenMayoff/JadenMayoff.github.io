@@ -55,26 +55,26 @@ let n = 0;
         </div>
       ))
     }
-    {
-      many && (
-        <>
-          <button type="button" class="nav prev" data-media-prev aria-label="Previous slide">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          </button>
-          <button type="button" class="nav next" data-media-next aria-label="Next slide">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          </button>
-        </>
-      )
-    }
   </div>
   <figcaption>
     <Handwriting text={slides[0]?.caption ?? ''} class="cap" />
-    {many && <span class="count" data-media-count aria-live="polite">1 / {slides.length}</span>}
+    {
+      many && (
+        <span class="controls">
+          <button type="button" class="nav" data-media-prev aria-label="Previous slide">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <span class="count" data-media-count aria-live="polite">1 / {slides.length}</span>
+          <button type="button" class="nav" data-media-next aria-label="Next slide">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </span>
+      )
+    }
   </figcaption>
   {logo && <img class="logo" src={logo.src} alt={logo.alt} width="96" height="96" />}
   <span class="tape t1" aria-hidden="true"></span>
-  <span class="tape t2" aria-hidden="true"></span>
+  {!logo && <span class="tape t2" aria-hidden="true"></span>}
 
   {
     all.length > 0 && (
@@ -318,44 +318,49 @@ let n = 0;
   .shots.single .shot:hover img {
     transform: none;
   }
+  /* Slide arrows live under the photo, so they never cover video controls. */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-right: -8px;
+  }
   .nav {
-    position: absolute;
-    top: 50%;
     width: 44px;
     height: 44px;
-    margin-top: -22px;
     display: grid;
     place-items: center;
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: rgba(43, 42, 38, 0.72);
-    color: #efe6d2;
+    background: none;
+    color: var(--ink);
     cursor: var(--cursor-pointer);
-    transition: background 0.2s;
+    transition: background 0.2s, color 0.2s;
   }
   .nav:hover {
     background: #a4532e;
+    color: #fbf7ec;
   }
-  .prev {
-    left: 6px;
-  }
-  .next {
-    right: 6px;
+  .nav:focus-visible {
+    outline: 2px solid #a4532e;
+    outline-offset: -2px;
   }
   figcaption {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 34px;
-    padding-top: 4px;
+    min-height: 44px;
+    padding-top: 2px;
   }
   figcaption :global(.cap) {
     font-size: 20px;
     color: var(--ink);
   }
   .count {
+    min-width: 3.2em;
+    text-align: center;
     font-family: var(--font-mono);
     font-size: 12px;
     color: #6b5b3e;
@@ -363,8 +368,8 @@ let n = 0;
   /* The logo, stuck on like a sticker over the bottom corner. */
   .logo {
     position: absolute;
-    right: -24px;
-    bottom: -30px;
+    right: -26px;
+    top: -26px;
     width: 80px;
     height: 80px;
     border-radius: 18px;
