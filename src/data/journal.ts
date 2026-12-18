@@ -15,7 +15,6 @@ export const about = {
   skills: [
     { label: "Languages", note: "C#, JS, Python and Kotlin" },
     { label: "Frameworks & tools", note: ".NET Core, React, GitHub" },
-    { label: "Practices", note: "[testing, Git, agile, accessibility]" },
     {
       label: "Currently learning",
       note: "Game and application development",

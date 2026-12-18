@@ -7,4 +7,5 @@ export const site = {
   /** One line on what's next. */
   nextUp: "Starting my stage next semester at Syvra in Montreal!",
   github: "https://github.com/JadenMayoff",
+  linkedin: "https://www.linkedin.com/in/jaden-mayoff-957249278/",
 };

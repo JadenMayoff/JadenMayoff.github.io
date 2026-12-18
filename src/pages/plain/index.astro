@@ -24,7 +24,7 @@ const projects = await Promise.all(
     <header>
       <h1>{site.name}</h1>
       <p class="lede">{site.role[0].toUpperCase() + site.role.slice(1)} at {site.school}. {about.nextUp}</p>
-      <p><a href={site.github}>GitHub profile</a></p>
+      <p><a href={site.github}>GitHub profile</a> · <a href={site.linkedin}>LinkedIn</a></p>
     </header>
 
     <section aria-labelledby="p-about">
