@@ -196,8 +196,8 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
                   <h2 id={`b-${i}`} class="title">
                     {b.heading}
                   </h2>
-                  <ul class="beyond two-col">
-                    {b.items.map((it) => (
+                  <ul class="beyond">
+                    {b.items.slice(0, Math.ceil(b.items.length / 2)).map((it) => (
                       <li>
                         <h3>{it.title}</h3>
                         <p class="body">{it.note}</p>
@@ -206,8 +206,17 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
                     ))}
                   </ul>
                 </div>
-                <div class="page right entry-right">
-                  <Taped placeholder="[Photo: the goldens, the horse, or your guitar]" tilt={2} max={380} />
+                <div class="page right beyond-right">
+                  {b.photo && <Taped src={b.photo.src} alt={b.photo.alt} placeholder="" tilt={2} max={300} />}
+                  <ul class="beyond">
+                    {b.items.slice(Math.ceil(b.items.length / 2)).map((it) => (
+                      <li>
+                        <h3>{it.title}</h3>
+                        <p class="body">{it.note}</p>
+                        {it.aside && <Handwriting text={it.aside} class="aside" />}
+                      </li>
+                    ))}
+                  </ul>
                   <figure class="sketch pair">
                     <InkSketch kind="paw" label="Ink sketch: paw prints" />
                     <InkSketch kind="guitar" label="Ink sketch: an acoustic guitar" />
@@ -603,29 +612,24 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
     font-weight: 600;
     font-size: 22px;
   }
-  /* One Beyond code page holds everything: two columns of notes. */
-  .beyond.two-col {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px 28px;
+  /* Beyond code: notes run across both pages, sketches at the end. */
+  .page.beyond-right {
+    align-items: stretch;
+    padding-top: 56px;
   }
-  .beyond.two-col h3 {
-    font-size: 20px;
+  .beyond-right > :global(.taped) {
+    align-self: center;
   }
-  .beyond.two-col .body {
-    font-size: 16.5px;
-    line-height: 1.5;
-  }
-  @media (max-width: 600px) {
-    .beyond.two-col {
-      grid-template-columns: 1fr;
-    }
+  .beyond-right .sketch.pair {
+    align-self: center;
+    justify-content: center;
+    margin-top: auto;
   }
   .sketch.pair {
     flex-wrap: wrap;
   }
   .sketch.pair :global(.ink-sketch) {
-    width: 170px;
+    width: 120px;
   }
   .sketch.pair figcaption {
     flex-basis: 100%;

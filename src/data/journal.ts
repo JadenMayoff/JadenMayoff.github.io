@@ -39,6 +39,8 @@ export const beyond: {
   label: string;
   items: BeyondItem[];
   caption: string;
+  /** Optional photo on the right-hand page, e.g. { src: '/media/dogs.jpg', alt: '…' }. */
+  photo?: { src: string; alt: string };
 }[] = [
   {
     heading: "Life beyond code",
