@@ -10,6 +10,7 @@ export const about = {
     '[One or two sentences on your background: where you study, when you graduate, what got you into computer science.]',
   ],
   photoCaption: '[a caption for your photo]',
+  photo: { src: '/media/me.jpg', alt: 'Portrait of Jaden Mayoff' },
   /** Skills written as field notes: a label and a short note. */
   skills: [
     { label: 'Languages', note: '[e.g. the languages you use most]' },
@@ -28,13 +29,12 @@ export interface BeyondItem {
   aside?: string;
 }
 
-/** Beyond code, split over two journal spreads. */
-export const beyond: { heading: string; label: string; items: BeyondItem[]; sketch: 'paw' | 'guitar'; caption: string }[] = [
+/** Beyond code: one journal spread. Kept as a list so more spreads could be added later. */
+export const beyond: { heading: string; label: string; items: BeyondItem[]; caption: string }[] = [
   {
-    heading: 'Outdoors & animals',
-    label: 'BEYOND CODE · I',
-    sketch: 'paw',
-    caption: 'fig. a: field tracks, two goldens and a horse',
+    heading: 'Life beyond code',
+    label: 'BEYOND CODE',
+    caption: 'fig. a: field tracks and the acoustic',
     items: [
       {
         title: 'Two golden retrievers',
@@ -43,14 +43,6 @@ export const beyond: { heading: string; label: string; items: BeyondItem[]; sket
       },
       { title: 'A horse', note: '[A line or two about your horse and what you do together.]' },
       { title: 'Nature', note: '[Forests, lakes, hiking… what you like to do outside.]' },
-    ],
-  },
-  {
-    heading: 'Music, training & play',
-    label: 'BEYOND CODE · II',
-    sketch: 'guitar',
-    caption: 'fig. b: the acoustic, still learning',
-    items: [
       { title: 'Acoustic guitar', note: "I'm learning to play acoustic guitar. [What you are practising right now.]" },
       { title: 'The gym', note: '[What training means to you: routine, discipline, goals.]' },
       {

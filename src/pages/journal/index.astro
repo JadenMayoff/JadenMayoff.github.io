@@ -108,7 +108,7 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
               </div>
             </div>
             <div class="page right">
-              <Taped placeholder="[Photo of you]" caption={about.photoCaption} tilt={-2} max={330} />
+              <Taped src={about.photo.src} alt={about.photo.alt} placeholder="[Photo of you]" caption={about.photoCaption} tilt={-2} max={330} />
               <p class="label">SKILLS, AS OBSERVED</p>
               <dl class="skills">
                 {
@@ -196,7 +196,7 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
                   <h2 id={`b-${i}`} class="title">
                     {b.heading}
                   </h2>
-                  <ul class="beyond">
+                  <ul class="beyond two-col">
                     {b.items.map((it) => (
                       <li>
                         <h3>{it.title}</h3>
@@ -206,10 +206,11 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
                     ))}
                   </ul>
                 </div>
-                <div class="page right">
-                  <Taped placeholder={i === 0 ? '[Photo: the goldens, or the horse]' : '[Photo: guitar, gym or a favourite spot]'} tilt={i === 0 ? 2 : -1.5} max={380} />
-                  <figure class="sketch">
-                    <InkSketch kind={b.sketch} />
+                <div class="page right entry-right">
+                  <Taped placeholder="[Photo: the goldens, the horse, or your guitar]" tilt={2} max={380} />
+                  <figure class="sketch pair">
+                    <InkSketch kind="paw" label="Ink sketch: paw prints" />
+                    <InkSketch kind="guitar" label="Ink sketch: an acoustic guitar" />
                     <figcaption>
                       <Handwriting text={b.caption} />
                     </figcaption>
@@ -601,6 +602,35 @@ const leaves = Array.from({ length: 5 }, (_, i) => ({
     font-family: var(--font-display);
     font-weight: 600;
     font-size: 22px;
+  }
+  /* One Beyond code page holds everything: two columns of notes. */
+  .beyond.two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 28px;
+  }
+  .beyond.two-col h3 {
+    font-size: 20px;
+  }
+  .beyond.two-col .body {
+    font-size: 16.5px;
+    line-height: 1.5;
+  }
+  @media (max-width: 600px) {
+    .beyond.two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+  .sketch.pair {
+    flex-wrap: wrap;
+  }
+  .sketch.pair :global(.ink-sketch) {
+    width: 170px;
+  }
+  .sketch.pair figcaption {
+    flex-basis: 100%;
+    padding-bottom: 0;
+    text-align: center;
   }
   .beyond :global(.aside) {
     display: inline-block;

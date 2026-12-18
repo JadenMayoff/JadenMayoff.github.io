@@ -163,7 +163,7 @@ window.addEventListener('pageshow', () => {
 const found = document.querySelector<HTMLElement>('[data-found]');
 try {
   const seen = JSON.parse(localStorage.getItem('fj-found') ?? '[]');
-  if (found && Array.isArray(seen)) found.textContent = String(seen.length);
+  if (found && Array.isArray(seen)) found.textContent = String(Math.min(seen.length, Number(found.dataset.total) || seen.length));
 } catch {
   /* storage unavailable: leave it at 0 */
 }

@@ -42,7 +42,7 @@ const totalEntries = await journalSize();
 
     <p class="found">
       <span class="dot" aria-hidden="true"></span>
-      Entries found: <span data-found>0</span> / {totalEntries}
+      Entries found: <span data-found data-total={totalEntries}>0</span> / {totalEntries}
     </p>
 
     <Currently />
