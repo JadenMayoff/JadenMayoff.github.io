@@ -28,4 +28,4 @@ visits by device on a map. Built for class, with consent, and taken down after g
 ## Field notes
 
 - Links point to an allowlist of destinations, so it can't be abused as an open redirect.
-- An admin page lets owners to view all of the data along with an easy way to create new redirect, allowing for an entertaining and interactive demo when presented in class.
+- An admin page lets owners view all of the data and easily create new redirects, allowing for an entertaining and interactive demo when presented in class.
